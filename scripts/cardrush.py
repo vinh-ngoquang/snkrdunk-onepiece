@@ -20,7 +20,8 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 CODE_RE = re.compile(r"\[\s*((?:OP|ST|EB|PRB)\d{2}-\d{3}|P-\d{3})")
 NOT_JP = re.compile(r"英語版|中国版|韓国版|繁体字|簡体字|フランス語|海外|Asia|アジア")
-MATCH_MAX = 20      # khoảng cách hash tối đa (trên 256 bit) để coi là cùng thẻ
+MATCH_MAX = 80      # khoảng cách hash tối đa (256 bit): đúng thẻ ~15-60, khác thẻ ~110-140
+MARGIN = 25         # thẻ khớp nhất phải gần hơn thẻ khác ảnh tiếp theo ít nhất chừng này
 
 s = requests.Session()
 s.headers.update({"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"})
@@ -219,6 +220,9 @@ def attach(cards, workers=6):
                 continue
             # trong nhóm ảnh gần như trùng nhau (±4 bit), ưu tiên khớp chữ rồi còn hàng
             near = [x for x in scored if x[0] <= best_d + 4]
+            others = [x for x in scored if x[0] > best_d + 4]
+            if others and others[0][0] < best_d + MARGIN:
+                continue      # không đủ chắc chắn -> để trống
             near.sort(key=lambda x: (x[1], x[2] == 0, x[3]))
             it = near[0][4]
             c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"], crd=best_d)

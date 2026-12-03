@@ -30,7 +30,7 @@ HEADERS = {
     "Referer": "https://snkrdunk.com/en/",
 }
 
-NON_JP = re.compile(r"\[(EN|CN|FR|ZH|KR|Aisa ver\.|Asia ver\.)\]|for Asia|\[English Ver\.\]", re.I)
+NON_JP = re.compile(r"\[(EN|CN|FR|ZH|KR|Aisa ver\.|Asia ver\.)\]|for Asia|\[English Ver\.\]|(China|Chinese|English) Version", re.I)
 SPC_RE = re.compile(r"SPC")
 MANGA_RE = re.compile(r"Manga Alt Art|Comic Parallel", re.I)
 # Bộ phát hành thường (không phải promo): booster, deck...
@@ -185,6 +185,12 @@ def main():
     with ThreadPoolExecutor(max_workers=4) as ex:
         cards = list(ex.map(add_prices, cards))
     cards.sort(key=lambda c: int(c["id"]))
+
+    try:
+        import cardrush
+        cardrush.attach(cards)
+    except Exception as e:  # noqa: BLE001 – Cardrush lỗi thì vẫn đăng trang với giá SNKRDUNK
+        print(f"Cardrush lỗi, bỏ qua: {e}", file=sys.stderr)
 
     build_site(cards, usd_jpy(), datetime.now(VN), save=True)
 

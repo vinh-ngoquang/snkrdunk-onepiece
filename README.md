@@ -10,6 +10,7 @@ Trang so sánh **giá thấp nhất đang bán** của hạng **Rank A** và **P
 
 - Giá SNKRDUNK EN trả về USD, được quy đổi sang yên theo tỷ giá USD/JPY lấy lúc chạy (open.er-api.com).
 - Thẻ có giá A cao hơn PSA 10 thì giá A được để trống.
+- **Cardrush A**: giá bán Rank A trên [cardrush-op.jp](https://www.cardrush-op.jp/) (bỏ 〔状態A-〕/〔状態B〕/bản giám định/bản nước ngoài), ghép theo mã thẻ + so khớp ảnh (perceptual hash). Không đủ chắc chắn thì để trống.
 - GitHub Actions chạy mỗi ngày lúc 06:13 giờ Việt Nam (`.github/workflows/update.yml`), có thể bấm **Run workflow** để chạy tay.
 - Mỗi lần chạy lưu một bản dữ liệu vào `data/YYYY-MM-DD.json` để theo dõi giá theo thời gian.
 
