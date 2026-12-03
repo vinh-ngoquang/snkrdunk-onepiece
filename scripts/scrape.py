@@ -233,6 +233,39 @@ def attach_psa(cards):
                 c.pop(k, None)
 
 
+HIST_COLS = ["Ngày", "SNKRDUNK ID", "Nhóm", "Mã thẻ", "Tên thẻ", "Bộ phát hành",
+             "SNKR A (¥)", "SNKR A số tin", "SNKR PSA10 (¥)", "SNKR PSA10 số tin",
+             "Cardrush A (¥)", "Cardrush A tồn kho", "PSA10 Pop", "PSA tổng Pop", "Tỷ lệ PSA10 (%)",
+             "USD/JPY", "PSA bộ · loại", "Link SNKRDUNK", "Link Cardrush"]
+
+
+def write_history():
+    """site/history.csv: mỗi thẻ mỗi ngày một dòng, dựng lại từ mọi snapshot data/YYYY-MM-DD.json."""
+    import csv
+    out = SITE / "history.csv"
+    with out.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(HIST_COLS)
+        n = 0
+        for snap in sorted(DATA.glob("20*.json")):
+            d = json.loads(snap.read_text(encoding="utf-8"))
+            day, rate = snap.stem, d.get("usd_jpy")
+            for c in sorted(d["cards"], key=lambda x: int(x["id"])):
+                m = re.match(r"^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3})\s*\]\s*(.*)$", c["n"])
+                t, code, st = (m.group(1).strip(), m.group(2), m.group(3).strip("() ")) if m else (c["n"], "", "")
+                y = (lambda v: round(v * rate) if v is not None and rate else "")
+                has_cr = c.get("cr") is not None
+                w.writerow([day, c["id"], c.get("g", ""), code, t, st,
+                            y(c.get("a")), c.get("ac") or 0, y(c.get("p")), c.get("pc") or 0,
+                            c["cr"] if has_cr else "", c.get("crs", "") if has_cr else "",
+                            c.get("p10", ""), c.get("ptot", ""),
+                            round(c["p10"] / c["ptot"] * 100, 1) if c.get("ptot") else "",
+                            rate, c.get("pset") or "",
+                            f"https://snkrdunk.com/en/trading-cards/{c['id']}", c.get("cru") or ""])
+                n += 1
+    print(f"history.csv: {n} dòng")
+
+
 def build_site(cards, rate, now, save):
     attach_psa(cards)
     SITE.mkdir(exist_ok=True)
@@ -252,6 +285,7 @@ def build_site(cards, rate, now, save):
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     if save:
         (DATA / f"{now:%Y-%m-%d}.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    write_history()
 
     both = sum(1 for c in cards if c["a"] and c["p"])
     print(f"Xong: {len(cards)} thẻ, {both} có cả A và PSA 10, USD/JPY {rate}")
