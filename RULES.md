@@ -17,8 +17,8 @@ Tài liệu này ghi lại mọi quy tắc và các trường hợp sửa tay, �
 ### Cardrush (`scripts/cardrush.py`)
 - Rank A = sản phẩm không có tiền tố 〔…〕 (không tính 状態A-/B/C hay bản đã giám định), không phải bản nước ngoài, và đúng mã thẻ.
 - Ghép bằng so ảnh (dHash): khoảng cách ≤ 80, và thẻ khớp nhất phải gần hơn thẻ khác ảnh tiếp theo ít nhất 25. Không chắc thì để trống.
-- **Nền vàng / nền bạc:** tên SNKRDUNK có "Gold" thì chỉ ghép với sản phẩm có 金, có "Silver" thì chỉ ghép với 銀. Thẻ không có Gold/Silver thì không ghép với sản phẩm 金背景/銀背景.
-- **Anime 25th Collection:** chỉ ghép với sản phẩm Cardrush có chữ アニメ (bản 金文字/アニメイラスト), không ghép với bản thường.
+- **Nền vàng / nền bạc:** chỉ xét cụm "Gold Background" / "Silver Background" (không bắt nhầm tên nhân vật "Silvers Rayleigh" hay "Gold Text"). Gold Background chỉ ghép với sản phẩm có 金, Silver Background chỉ ghép với 銀. Thẻ không có cụm này thì không ghép với sản phẩm 金背景/銀背景.
+- **Anime 25th Collection (chỉ thẻ SPC):** chỉ ghép với sản phẩm Cardrush có chữ アニメ (bản 金文字/アニメイラスト), không ghép với bản thường.
 - **Ảnh hết hàng:** ảnh thu nhỏ của sản phẩm hết hàng bị đóng dấu "SOLD OUT" làm so ảnh trượt. Script giải mã link ảnh (đoạn hex) để lấy ảnh gốc không có dấu (`/data/cardrush-op/product/…`).
 - **Lọc theo chữ trước khi so ảnh (`narrow()`):**
   - Manga / Comic Parallel → chỉ sản phẩm 漫画背景. Red Comic Parallel → レッドパラレル, bản thường thì loại レッド. Có cả bản 左下ロゴ無 và ロゴ有 → bộ Premium Booster lấy ロゴ有 (bản in lại PRB01), bộ gốc lấy ロゴ無.

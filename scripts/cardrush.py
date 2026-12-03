@@ -308,13 +308,14 @@ def attach(cards, workers=6):
                 continue
             pool = cands
             # nền vàng / nền bạc: cùng tranh, ảnh xám gần như trùng -> phân bằng chữ
-            for pat, jp in ((r"Gold", "金"), (r"Silver", "銀")):
+            # chỉ "Gold/Silver Background" (không bắt nhầm tên "Silvers Rayleigh" hay "Gold Text")
+            for pat, jp in ((r"Gold Background", "金"), (r"Silver Background", "銀")):
                 if re.search(pat, c["n"], re.I):
                     pool = [it for it in pool if jp in it["name"]]
             # bản SPC "Anime 25th Collection" = tranh anime (アニメイラスト) trên Cardrush
-            if re.search(r"Anime 25th", c["n"], re.I):
+            if re.search(r"Anime 25th", c["n"], re.I) and c.get("g") == "SPC":
                 pool = [it for it in pool if "アニメ" in it["name"]]
-            if re.search(r"Gold|Silver", c["n"], re.I) is None:
+            if re.search(r"(Gold|Silver) Background", c["n"], re.I) is None:
                 pool = [it for it in pool if not re.search(r"[金銀]背景", it["name"])] or pool
             pool = narrow(c, pool)
             if pool.strong and len(pool) == 1:
