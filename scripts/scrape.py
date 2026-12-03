@@ -30,7 +30,7 @@ HEADERS = {
     "Referer": "https://snkrdunk.com/en/",
 }
 
-NON_JP = re.compile(r"\[(EN|CN|FR|ZH|KR|Aisa ver\.|Asia ver\.)\]|for Asia|\[English Ver\.\]|(China|Chinese|English) Version", re.I)
+NON_JP = re.compile(r"\[(EN|CN|CHN|FR|ZH|KR|Aisa ver\.|Asia ver\.)\]|for Asia|\[English Ver\.\]|(China|Chinese|English) Version", re.I)
 SPC_RE = re.compile(r"SPC")
 MANGA_RE = re.compile(r"Manga Alt Art|Comic Parallel", re.I)
 # Bộ phát hành thường (không phải promo): booster, deck...
