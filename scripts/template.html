@@ -41,7 +41,7 @@ details.how p{margin:6px 0}
 .sbox button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;line-height:1;color:var(--mut);display:none;padding:6px 10px;cursor:pointer}
 .qinfo{font-size:12.5px;color:var(--mut);margin-top:6px;min-height:18px}
 .qinfo b{color:var(--ink)}.qinfo a{color:var(--a);cursor:pointer;text-decoration:underline}
-mark{background:#FFEBA8;color:#15202E;border-radius:2px;padding:0 1px}
+mark{background:#FFE07A;color:#15202E;border-radius:2px;padding:0 1px}
 
 /* toolbar */
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -53,17 +53,19 @@ mark{background:#FFEBA8;color:#15202E;border-radius:2px;padding:0 1px}
 .sel{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
 select{font:500 13px var(--ui);padding:7px 30px 7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sleeve) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238D97A4' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);appearance:none;cursor:pointer}
 .cnt{margin-left:auto;font-size:12.5px;color:var(--mut)}.cnt b{font-family:var(--num);font-size:15px;color:var(--ink)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
 
 /* grid */
 main{padding:18px 24px 40px;overflow-x:auto}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(300px,1fr));gap:16px;max-width:2000px;margin:auto}
 .c{background:var(--sleeve);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-width:0}
-.ph{position:relative;display:flex;justify-content:center;text-decoration:none;padding:4px 0 2px}.cb{position:relative;display:block;height:300px;aspect-ratio:63/88;border-radius:11px;overflow:hidden;background:var(--well);box-shadow:0 1px 3px rgba(21,32,46,.14)}
+.ph{position:relative;display:flex;justify-content:center;text-decoration:none;padding:4px 0 2px}.cb{position:relative;display:block;height:300px;aspect-ratio:63/88;border-radius:11px;overflow:hidden;background:var(--well);box-shadow:0 1px 2px rgba(21,32,46,.12),0 6px 16px rgba(21,32,46,.10)}
 .cb img{position:absolute;left:50%;top:50%;width:var(--iw,178%);height:var(--ih,125%);max-width:none;object-fit:cover;transform:translate(-50%,-50%)}.noimg{position:absolute;inset:0;display:flex}
 .noimg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--faint);background:var(--sleeve)}
-.chip{z-index:1;position:absolute;top:4px;left:0;font:500 11px var(--ui);padding:1px 7px;border-radius:5px;background:var(--well);color:var(--mut)}
-
-
+.chip{z-index:1;position:absolute;top:8px;left:8px;font:600 11px var(--ui);padding:2px 8px;border-radius:99px;background:var(--sleeve);color:var(--ink);border:1px solid var(--line)}
+.chip.SPC{color:#7A3DB8}.chip.Manga{color:#1F5FAD}.chip.Promo{color:#0F7A55}
+@media (prefers-color-scheme:dark){.chip.SPC{color:#C59BF2}.chip.Manga{color:#7DB2F0}.chip.Promo{color:#4CC596}}
 
 .nm{margin:10px 2px 10px;min-height:62px;text-decoration:none;display:block}
 .nm .t{display:flex;gap:7px;align-items:baseline}
@@ -74,21 +76,21 @@ a.nm:hover .ttl{text-decoration:underline}
 
 /* prices: three across */
 .pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
-.pc{container-type:inline-size;position:relative;display:block;text-decoration:none;border-radius:8px;padding:7px 6px 6px 8px;background:var(--well);min-width:0;box-shadow:inset 0 0 0 1px transparent}
+.pc{container-type:inline-size;position:relative;display:block;text-decoration:none;border-radius:9px;padding:8px 6px 7px 7px;background:var(--well);border-top:3px solid var(--k);min-width:0}
 .pc small{display:block;font-size:min(11px,12.6cqi);color:var(--mut);white-space:nowrap;letter-spacing:-.1px}
 .pc small em{font-style:normal;font-family:var(--num);font-weight:600;color:var(--faint)}
-.pc b{display:block;font:700 min(20px,calc(205cqi / var(--n,9)))/1.25 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;letter-spacing:-.1px}
+.pc b{display:block;font:700 min(20px,calc(var(--nk,205) * 1cqi / var(--n,9)))/1.25 var(--num);font-variant-numeric:tabular-nums;color:var(--k);white-space:nowrap;letter-spacing:-.1px}
 .pc .na{font:500 12.5px/1.6 var(--ui)!important;color:var(--faint);white-space:normal}
 .pc.CR{--k:var(--cr)}.pc.A{--k:var(--a)}.pc.P{--k:var(--p)}
-.pc.low{box-shadow:inset 0 0 0 1.5px var(--good)}.pc.low small{color:var(--good)}
-
+.pc.low{background:var(--goodbg);box-shadow:inset 0 0 0 1.5px var(--good)}
+.pc.low::after{content:"rẻ hơn";position:absolute;top:-9px;right:6px;font:600 10px/1 var(--ui);color:#fff;background:var(--good);padding:3px 6px;border-radius:99px}
 .pc.out b{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px}
-a.pc:hover{box-shadow:inset 0 0 0 1px var(--faint)}a.pc.low:hover{box-shadow:inset 0 0 0 1.5px var(--good)}
+a.pc.CR:hover{box-shadow:inset 0 0 0 1.5px var(--cr)}
 
 /* spreads */
 .dls{margin-top:10px;display:grid;gap:4px}
 .dl{display:grid;grid-template-columns:minmax(0,1fr) auto 46px;align-items:baseline;gap:8px;font-size:12.5px;color:var(--mut);padding:0 2px}
-.dl b{font:600 15px var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.dl b{font:700 16px var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
 .dl b.up{color:var(--good)}.dl b.dn{color:var(--bad)}.dl b.na{font:500 13px var(--ui);color:var(--faint)}
 .dl em{font:600 13px var(--num);font-style:normal;text-align:right;color:var(--mut)}
 
@@ -98,11 +100,11 @@ a.pc:hover{box-shadow:inset 0 0 0 1px var(--faint)}a.pc.low:hover{box-shadow:ins
 .pop .r span{flex:1}
 .pop .r b{font:700 15px var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
 .pop .r em{font:700 15px var(--num);font-style:normal;min-width:52px;text-align:right}
-.pop .track{height:4px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.pop .track{height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
 .pop .track i{display:block;height:100%;border-radius:9px}
-.pop.hi em{color:var(--good)}.pop .track i{background:var(--mut)}
-.pop.mid em{color:var(--ink)}
-.pop.lo em{color:var(--bad)}
+.pop.hi em{color:var(--good)}.pop.hi .track i{background:var(--good)}
+.pop.mid em{color:var(--ink)}.pop.mid .track i{background:var(--a)}
+.pop.lo em{color:var(--bad)}.pop.lo .track i{background:var(--bad)}
 .pop.none .r b{font:500 12.5px var(--ui);color:var(--faint)}
 a.pop:hover{box-shadow:inset 0 0 0 1px var(--line)}
 .pset{font-size:11px;color:var(--faint);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -118,7 +120,17 @@ footer{max-width:1800px;margin:auto;padding:0 24px 32px;color:var(--faint);font-
  .st{padding-right:14px;margin-right:14px}.legend{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+.fdemo{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px 14px;background:var(--ink);color:var(--sleeve);font:500 13px system-ui,sans-serif}.fdemo a{color:inherit;text-decoration:none;padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.25)}.fdemo a.on{background:var(--sleeve);color:var(--ink)}
+</style><script>(function(){var F={be:['Be Vietnam Pro','Be+Vietnam+Pro:wght@400;500;600;700','Barlow Semi Condensed','Barlow+Semi+Condensed:wght@500;600;700',205,'Be Vietnam Pro + Barlow (hiện tại)'],
+jakarta:['Plus Jakarta Sans','Plus+Jakarta+Sans:wght@400;500;600;700;800',null,null,168,'Plus Jakarta Sans'],
+manrope:['Manrope','Manrope:wght@400;500;600;700;800',null,null,162,'Manrope'],
+inter:['Inter','Inter:wght@400;500;600;700','Inter Tight','Inter+Tight:wght@500;600;700',182,'Inter + Inter Tight'],
+lexend:['Lexend','Lexend:wght@400;500;600;700',null,null,150,'Lexend']};
+var k=new URLSearchParams(location.search).get('font');if(!k||!F[k])return;var f=F[k],q='family='+f[1]+(f[3]?'&family='+f[3]:'');
+var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+q+'&display=swap';document.head.appendChild(l);
+var r=document.documentElement.style;r.setProperty('--ui','"'+f[0]+'",system-ui,sans-serif');r.setProperty('--num','"'+(f[2]||f[0])+'",system-ui,sans-serif');r.setProperty('--nk',f[4]);
+document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='fdemo';d.innerHTML='Xem thử font: '+Object.keys(F).map(function(x){return '<a href="?font='+x+'"'+(x==k?' class="on"':'')+'>'+F[x][5]+'</a>'}).join('');document.body.appendChild(d)})})();</script>
+</head><body>
 <header>
  <h1>Giá thẻ One Piece bản Nhật<small>SPC, Manga và Promo: giá Rank A ở Cardrush và SNKRDUNK so với PSA 10, quy ra yên</small></h1>
  <div class="upd">Cập nhật <b>__UPDATED__</b> (giờ Việt Nam)<br>1 USD = __RATE_TXT__ JPY, tỷ giá ngày __UPDATED_DATE__</div>
@@ -126,7 +138,7 @@ footer{max-width:1800px;margin:auto;padding:0 24px 32px;color:var(--faint);font-
  <details class="how"><summary>Dữ liệu lấy thế nào</summary>
   <p><b>SNKR A</b> và <b>SNKR PSA10</b>: tin đang bán rẻ nhất trên SNKRDUNK ở hạng “A (Mint)” và PSA 10, số trong ngoặc là số tin đang bán. SNKRDUNK báo giá USD, trang này quy ra yên. Nếu giá A cao hơn PSA 10 thì ô A để trống.</p>
   <p><b>Cardrush A</b>: giá Rank A trên cardrush-op.jp (không tính 状態A-/B hay bản đã giám định), số trong ngoặc là tồn kho, gạch ngang là hết hàng. Ghép theo mã thẻ và so ảnh; không chắc thì để trống. Bản in lại SPC/Manga cùng mã dùng chung một giá Cardrush.</p>
-  <p><b>PSA Pop</b>: số thẻ đạt PSA 10 trên tổng số đã chấm, lấy từ psacard.com. Chỉ giữ bản tiếng Nhật. Ô có viền xanh là nơi bán Rank A rẻ hơn giữa Cardrush và SNKRDUNK. Bấm ảnh hoặc tên để mở trang SNKRDUNK, bấm ô Cardrush hoặc Pop để mở nguồn.</p>
+  <p><b>PSA Pop</b>: số thẻ đạt PSA 10 trên tổng số đã chấm, lấy từ psacard.com. Chỉ giữ bản tiếng Nhật. Bấm ảnh hoặc tên để mở trang SNKRDUNK, bấm ô Cardrush hoặc Pop để mở nguồn.</p>
  </details>
  <div class="search"><div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" list="names" autocomplete="off" aria-label="Tìm theo tên hoặc mã thẻ" placeholder="Tìm theo tên hoặc mã thẻ: luffy, hancock op07, nami manga"><button id="qx" type="button" aria-label="Xóa">×</button></div><datalist id="names"></datalist><div id="qinfo" class="qinfo"></div></div>
 </header>
@@ -134,7 +146,7 @@ footer{max-width:1800px;margin:auto;padding:0 24px 32px;color:var(--faint);font-
  <div class="seg" id="grp"><button data-v="all" class="on">Tất cả<span class="gc" data-g="all"></span></button><button data-v="SPC">SPC<span class="gc" data-g="SPC"></span></button><button data-v="Manga">Manga<span class="gc" data-g="Manga"></span></button><button data-v="Promo">Promo<span class="gc" data-g="Promo"></span></button></div>
  <label class="sel">Hiện <select id="f"><option value="one" selected>Thẻ có ít nhất 1 giá</option><option value="both">Có cả SNKR A và PSA 10</option><option value="cr">Có giá Cardrush A</option><option value="crstock">Cardrush A còn hàng</option><option value="none">Chưa có tin bán</option><option value="any">Tất cả thẻ</option></select></label>
  <label class="sel">Sắp xếp <select id="s"><option value="diff">Chênh PSA10 − SNKR A, lớn trước</option><option value="crdiff">Chênh PSA10 − Cardrush A, lớn trước</option><option value="ratio">Hệ số PSA10 / SNKR A, lớn trước</option><option value="a">Giá SNKR A, rẻ trước</option><option value="p">Giá PSA 10, rẻ trước</option><option value="pd">Giá PSA 10, đắt trước</option><option value="cr">Giá Cardrush A, rẻ trước</option><option value="crd">Giá Cardrush A, đắt trước</option><option value="crgap">Cardrush rẻ hơn SNKR A nhiều nhất</option><option value="gem">Tỷ lệ PSA10, cao trước</option><option value="gemlo">Tỷ lệ PSA10, thấp trước</option><option value="pop">Tổng Pop, nhiều trước</option><option value="id">Mặc định</option></select></label>
- 
+ <div class="legend"><span><i style="background:var(--cr)"></i>Cardrush</span><span><i style="background:var(--a)"></i>SNKR A</span><span><i style="background:var(--p)"></i>SNKR PSA10</span></div>
  <div class="cnt" id="cnt"></div>
 </div></div>
 <main><div class="grid" id="g"></div><button id="more" class="more">Xem thêm 200 thẻ</button></main>
