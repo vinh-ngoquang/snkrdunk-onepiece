@@ -33,7 +33,7 @@ var aY=r.a?Math.round(r.a*RATE):null,pY=r.p?Math.round(r.p*RATE):null;
 var cheapA=(aY!=null&&r.cr!=null)?(r.cr<=aY?'cr':'a'):null;
 function cell(cls,lab,v,c,low){return '<div class="'+cls+(low?' low':'')+'"><small>'+lab+(v?' ('+c+')':'')+'</small>'+(v?'<b>'+fmt(v)+'</b><small>'+usd(v)+'</small>':'<b class="na">không có</b>')+'</div>'}
 var CR=r.cr==null?'<div class="C"><small>Cardrush A</small><b class="na">không tìm thấy</b></div>':
- '<a class="C'+(cheapA=='cr'?' low':'')+(r.crs?'':' out')+'" href="'+esc(r.cru)+'" target="_blank" rel="noopener" title="'+esc(r.crn||'')+'"><small>Cardrush A</small><b>¥'+r.cr.toLocaleString('ja-JP')+'</b><small>'+(r.crs?'còn '+r.crs:'hết hàng')+'</small></a>';
+ '<a class="C'+(cheapA=='cr'?' low':'')+(r.crs?'':' out')+'" href="'+esc(r.cru)+'" target="_blank" rel="noopener" title="'+esc(r.crn||'')+'"><small>Cardrush A ('+(r.crs||0)+')</small><b>¥'+r.cr.toLocaleString('ja-JP')+'</b></a>';
 var A=r.nulled?'<div class="A"><small>SNKR A</small><b class="na">null<br>(A &gt; PSA10)</b></div>':cell('A','SNKR A',r.a,r.ac,cheapA=='a');
 var P=cell('P','SNKR PSA10',r.p,r.pc,false);
 function dl(lab,base){if(pY==null||base==null)return '<div class="dl"><span>'+lab+'</span><b class="na">–</b></div>';var d=pY-base;return '<div class="dl"><span>'+lab+'</span><b class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'−')+'¥'+Math.abs(d).toLocaleString('ja-JP')+'</b><em>×'+(pY/base).toFixed(2)+'</em></div>'}
