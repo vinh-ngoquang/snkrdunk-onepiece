@@ -39,6 +39,8 @@
   }
   pop.fetched = new Date().toISOString().slice(0, 10);
   window.__psaPopNew = pop;
+  // dạng gọn để chép ra: "id=g10/tot id=g10/tot ..." -> python3 scripts/psa_merge.py <file>
+  window.__psaCompact = Object.entries(pop.cards).filter(([, e]) => e.spec).map(([id, e]) => id + '=' + e.g10 + '/' + e.tot).join(' ');
   console.log({ headings: heads.length, changed, missing });
   return JSON.stringify({ headings: heads.length, changed, missing: missing.length });
 })();

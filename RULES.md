@@ -2,6 +2,10 @@
 
 Tài liệu này ghi lại mọi quy tắc và các trường hợp sửa tay, để lần cập nhật sau chạy đúng.
 
+## 0. Lịch cập nhật
+- **Giá** (Cardrush A, SNKR A, SNKR PSA10): GitHub Actions chạy mỗi ngày lúc 7:00 giờ Việt Nam (mất khoảng 35 phút; giờ chạy của GitHub có thể trễ).
+- **PSA Pop**: tác vụ định kỳ lúc 7:00 sáng Chủ nhật, chạy `scripts/psa_refresh.js` trong trình duyệt tích hợp của Claude desktop trên máy người dùng (đã đăng nhập PSA), gộp bằng `scripts/psa_merge.py`, rồi đẩy lên repo. Cần máy tính bật và Claude desktop mở.
+
 ## 1. Chạy tự động mỗi ngày (GitHub Actions, `scripts/scrape.py`)
 
 ### SNKRDUNK

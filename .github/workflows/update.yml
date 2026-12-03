@@ -2,7 +2,7 @@ name: Cập nhật giá SNKRDUNK
 
 on:
   schedule:
-    - cron: "13 23 * * *"   # 06:13 giờ Việt Nam mỗi ngày
+    - cron: "0 0 * * *"   # 07:00 giờ Việt Nam mỗi ngày (giá Cardrush, SNKR A, SNKR PSA10)
   workflow_dispatch:          # cho phép bấm chạy tay
     inputs:
       rebuild_only:
