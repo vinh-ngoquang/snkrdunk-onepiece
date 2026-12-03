@@ -152,6 +152,28 @@ def lowest(pid, cond):
     return lst[0]["price"]["value"], cnt
 
 
+# SNKRDUNK cộng sẵn US$10 vào mọi giá khi người xem ở Mỹ (máy chủ GitHub Actions đặt ở Mỹ).
+# Giá thấp nhất trên sàn là US$7 khi xem từ châu Á; nếu giá thấp nhất cả lượt chạy >= 17
+# thì coi như đang bị cộng 10 và trừ đi để ra giá thẻ thật.
+US_SURCHARGE = 10
+MIN_LISTING = 7
+
+
+def remove_us_surcharge(cards):
+    vals = [c[k] for c in cards for k in ("a", "p") if c.get(k)]
+    if not vals:
+        return
+    lo = min(vals)
+    if lo >= MIN_LISTING + US_SURCHARGE:
+        for c in cards:
+            for k in ("a", "p"):
+                if c.get(k):
+                    c[k] -= US_SURCHARGE
+        print(f"Giá thấp nhất {lo} USD -> phát hiện phụ phí Mỹ, đã trừ {US_SURCHARGE} USD mỗi giá")
+    else:
+        print(f"Giá thấp nhất {lo} USD -> không có phụ phí, giữ nguyên")
+
+
 def add_prices(card):
     card["a"], card["ac"] = lowest(card["id"], "like_new")
     card["p"], card["pc"] = lowest(card["id"], "psa_10")
@@ -185,6 +207,7 @@ def main():
     with ThreadPoolExecutor(max_workers=4) as ex:
         cards = list(ex.map(add_prices, cards))
     cards.sort(key=lambda c: int(c["id"]))
+    remove_us_surcharge(cards)
 
     try:
         import cardrush
