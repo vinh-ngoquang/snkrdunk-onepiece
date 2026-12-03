@@ -134,39 +134,45 @@ footer{max-width:1800px;margin:auto;padding:0 24px 32px;color:var(--faint);font-
  .legend{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* ===== Grand Line ===== */
-:root{--sea:#0B1F3A;--sea2:#13305A;--straw:#F2C12E;--red:#E5383B;--foam:rgba(255,255,255,.62)}
-.top{background:var(--sea);border:0;color:#fff;position:relative;padding-bottom:44px}
-.top .kp::before{content:"";position:absolute;left:24px;right:24px;top:0;height:1px;background:linear-gradient(90deg,var(--red),var(--red) 40%,rgba(229,56,59,0))}
+/* ===== Header band (theme qua biến) ===== */
+:root{--band:#A3141F;--band2:#7E0E17;--btx:#FFF6E6;--bmu:rgba(255,246,230,.66);--bln:rgba(255,246,230,.16);--hi:#FFC93C;--acc:#FFC93C;--pri:#FFC93C;--pritx:#3A0A0E;--chip:#A3141F}
+html[data-theme=ink]{--band:#1A1612;--band2:#100D0A;--btx:#F6EEDF;--bmu:rgba(246,238,223,.6);--bln:rgba(246,238,223,.13);--hi:#FFC93C;--acc:#E0313A;--pri:#FFC93C;--pritx:#1A1612;--chip:#1A1612}
+html[data-theme=straw]{--band:#F6C33B;--band2:#EBAE1C;--btx:#1B130A;--bmu:rgba(27,19,10,.66);--bln:rgba(27,19,10,.16);--hi:#B3141F;--acc:#B3141F;--pri:#1B130A;--pritx:#F6C33B;--chip:#1B130A}
+.top{background:linear-gradient(160deg,var(--band),var(--band2));border:0;color:var(--btx);position:relative;padding-bottom:44px}
 .top .in{position:relative}
-.logo{background:transparent;color:#fff;width:40px;height:40px}
+.top .kp::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc) 35%,transparent)}
+.logo{background:transparent;color:var(--btx);width:40px;height:40px}
 .logo svg{width:34px;height:34px}
-.top h1{color:#fff;font-weight:800;font-size:19px}
-.top h1 small{color:var(--foam)}
-.upd{color:var(--foam)}.upd b{color:#fff}
-.upd .dot{background:#3DDC97;box-shadow:0 0 0 3px rgba(61,220,151,.2)}
-.vsep{background:rgba(255,255,255,.15)}
-.top .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
-.top .btn:hover{border-color:#fff}
-.top .btn.pri{background:var(--straw);color:var(--sea);border-color:var(--straw)}
+.logo path[fill="#E5383B"]{fill:var(--hi)}
+.top h1{color:var(--btx);font-weight:800;font-size:19px}
+.top h1 small{color:var(--bmu)}
+.upd{color:var(--bmu)}.upd b{color:var(--btx)}
+.upd .dot{background:#3DDC97;box-shadow:0 0 0 3px rgba(61,220,151,.25)}
+.vsep{background:var(--bln)}
+.top .btn{background:transparent;color:var(--btx);border-color:var(--bln)}
+.top .btn:hover{border-color:var(--btx)}
+.top .btn.pri{background:var(--pri);color:var(--pritx);border-color:var(--pri)}
 .top .kp{padding-top:18px;padding-bottom:0}
 .top .stats{width:100%;background:transparent;border:0;border-radius:0;margin:0;grid-template-columns:repeat(7,minmax(0,1fr))}
-.top .st{background:transparent;border-left:1px solid rgba(255,255,255,.12);padding:6px 18px;flex-direction:column;justify-content:flex-start;gap:2px}
+.top .st{background:transparent;border-left:1px solid var(--bln);padding:6px 18px;flex-direction:column;justify-content:flex-start;gap:2px}
 .top .st:first-child{border-left:0;padding-left:0}
-.top .st b{font:400 42px/1.05 "Anton",var(--num);letter-spacing:.5px;color:#fff;font-variant-numeric:tabular-nums}
-.top .st:first-child b{color:var(--straw)}
-.top .st span{color:var(--foam);font-size:12px}
+.top .st b{font:400 42px/1.05 "Anton",var(--num);letter-spacing:.5px;color:var(--btx);font-variant-numeric:tabular-nums}
+.top .st:first-child b{color:var(--hi)}
+.top .st span{color:var(--bmu);font-size:12px}
 header{padding-top:0}
 .search{position:relative;z-index:2;margin-top:-28px}
 .sbox{max-width:860px}
-.sbox input{border:0;box-shadow:0 10px 30px rgba(11,31,58,.18),0 0 0 1px rgba(11,31,58,.06);font-size:16px;padding:16px 48px;border-radius:14px}
-.sbox input:focus{box-shadow:0 10px 30px rgba(11,31,58,.18),0 0 0 3px var(--straw)}
-.seg button.on{background:var(--sea);color:#fff}
-.code{background:var(--sea);color:#fff}
-@media (prefers-color-scheme:dark){:root{--sea:#06111F}.seg button.on{background:#fff;color:var(--sea)}.code{background:var(--well);color:var(--ink)}.sbox input{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 1px var(--line)}}
+.sbox input{border:0;box-shadow:0 10px 30px rgba(20,10,5,.16),0 0 0 1px rgba(20,10,5,.06);font-size:16px;padding:16px 48px;border-radius:14px}
+.sbox input:focus{box-shadow:0 10px 30px rgba(20,10,5,.16),0 0 0 3px var(--hi)}
+.seg button.on{background:var(--chip);color:#fff}
+.code{background:var(--chip);color:#fff}
+html[data-theme=straw] .seg button.on,html[data-theme=straw] .code{color:#F6C33B}
+@media (prefers-color-scheme:dark){.seg button.on{background:var(--ink);color:var(--sleeve)}.code{background:var(--well);color:var(--ink)}.sbox input{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 1px var(--line)}}
 @media(max-width:1200px){.top .st{padding:6px 12px}.top .st b{font-size:32px}}
-@media(max-width:760px){.top{padding-bottom:40px}.top .kp::before{left:14px;right:14px}.top .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.top .st,.top .st:first-child{border-left:0;padding:0}.top .st:nth-child(even){border-left:1px solid rgba(255,255,255,.12);padding-left:14px}.top .st b{font-size:30px}}
-</style></head><body>
+@media(max-width:760px){.top{padding-bottom:40px}.top .kp::before{left:14px;right:14px}.top .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.top .st,.top .st:first-child{border-left:0;padding:0}.top .st:nth-child(even){border-left:1px solid var(--bln);padding-left:14px}.top .st b{font-size:30px}}
+.tdemo{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px 14px;background:#111;color:#fff;font:500 13px system-ui,sans-serif}.tdemo a{color:inherit;text-decoration:none;padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.25)}.tdemo a.on{background:#fff;color:#111}
+</style><script>(function(){var T={red:'Đỏ áo Luffy',ink:'Mực manga',straw:'Vàng mũ rơm'};var k=new URLSearchParams(location.search).get('theme');if(!k||!T[k])return;document.documentElement.setAttribute('data-theme',k);document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.className='tdemo';d.innerHTML='Xem thử màu: '+Object.keys(T).map(function(x){return '<a href="?theme='+x+'"'+(x==k?' class="on"':'')+'>'+T[x]+'</a>'}).join('');document.body.appendChild(d)})})();</script>
+</head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5.5 18.4 16 16 26.5 13.6 16Z" fill="currentColor"/><path d="M16 5.5 18.4 16H13.6Z" fill="#E5383B"/></svg></span><h1>Bảng giá thẻ One Piece bản Nhật<small>SPC, Manga và Promo: Rank A ở Cardrush, SNKRDUNK so với PSA 10, đơn vị yên</small></h1></a>
  <div class="upd"><i class="dot" aria-hidden="true"></i><div><span>Cập nhật <b>__UPDATED__</b></span><span>1 USD = __RATE_TXT__ JPY</span></div></div>
