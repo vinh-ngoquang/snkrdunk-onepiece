@@ -60,10 +60,10 @@ select{font:500 13px var(--ui);padding:7px 30px 7px 10px;border:1px solid var(--
 main{padding:18px 24px 40px;overflow-x:auto}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(300px,1fr));gap:16px;max-width:2000px;margin:auto}
 .c{background:var(--sleeve);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-width:0}
-.ph{position:relative;display:block;text-decoration:none;background:var(--well);border-radius:9px;padding:14px 0}
-.ph img,.noimg{display:block;margin:auto;height:250px;aspect-ratio:5/7;object-fit:contain;border-radius:6px}
+.ph{position:relative;display:block;text-decoration:none;background:var(--well);border-radius:9px;overflow:hidden}
+.ph img,.noimg{display:block;width:100%;height:300px;object-fit:cover;transform:scale(1.12)}.noimg{transform:none}
 .noimg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--faint);background:var(--sleeve)}
-.chip{position:absolute;top:8px;left:8px;font:600 11px var(--ui);padding:2px 8px;border-radius:99px;background:var(--sleeve);color:var(--ink);border:1px solid var(--line)}
+.chip{z-index:1;position:absolute;top:8px;left:8px;font:600 11px var(--ui);padding:2px 8px;border-radius:99px;background:var(--sleeve);color:var(--ink);border:1px solid var(--line)}
 .chip.SPC{color:#7A3DB8}.chip.Manga{color:#1F5FAD}.chip.Promo{color:#0F7A55}
 @media (prefers-color-scheme:dark){.chip.SPC{color:#C59BF2}.chip.Manga{color:#7DB2F0}.chip.Promo{color:#4CC596}}
 
@@ -79,7 +79,7 @@ a.nm:hover .ttl{text-decoration:underline}
 .pc{container-type:inline-size;position:relative;display:block;text-decoration:none;border-radius:9px;padding:8px 6px 7px 7px;background:var(--well);border-top:3px solid var(--k);min-width:0}
 .pc small{display:block;font-size:min(11px,12.6cqi);color:var(--mut);white-space:nowrap;letter-spacing:-.1px}
 .pc small em{font-style:normal;font-family:var(--num);font-weight:600;color:var(--faint)}
-.pc b{display:block;font:700 min(20px,calc(176cqi / var(--n,9)))/1.25 var(--num);font-variant-numeric:tabular-nums;color:var(--k);white-space:nowrap;letter-spacing:-.1px}
+.pc b{display:block;font:700 min(20px,calc(205cqi / var(--n,9)))/1.25 var(--num);font-variant-numeric:tabular-nums;color:var(--k);white-space:nowrap;letter-spacing:-.1px}
 .pc .na{font:500 12.5px/1.6 var(--ui)!important;color:var(--faint);white-space:normal}
 .pc.CR{--k:var(--cr)}.pc.A{--k:var(--a)}.pc.P{--k:var(--p)}
 .pc.low{background:var(--goodbg);box-shadow:inset 0 0 0 1.5px var(--good)}
