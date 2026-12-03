@@ -8,8 +8,9 @@
 //
 // Thẻ SNKRDUNK mới (chưa có trong file) không được ghép ở đây: xem RULES.md mục 2.
 (async () => {
-  const SRC = 'https://raw.githubusercontent.com/vinh-ngoquang/snkrdunk-onepiece/main/data/psa_pop.json';
-  const pop = await fetch(SRC + '?t=' + Date.now()).then(r => r.json());
+  // GitHub API luôn trả bản mới nhất (raw.githubusercontent có cache vài phút)
+  const SRC = 'https://api.github.com/repos/vinh-ngoquang/snkrdunk-onepiece/contents/data/psa_pop.json';
+  const pop = await fetch(SRC, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }).then(r => r.json());
   const heads = [...new Set(Object.values(pop.cards).flatMap(e => (e.spec || []).map(s => s[0])))];
   const bySpec = {};
   const sleep = ms => new Promise(r => setTimeout(r, ms));
