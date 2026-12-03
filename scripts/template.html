@@ -96,7 +96,7 @@ a.pc.CR:hover{box-shadow:inset 0 0 0 1.5px var(--cr)}
 
 /* pop */
 .pop{display:block;margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--well);text-decoration:none;font-size:12.5px;color:var(--mut)}
-.pop .r{display:flex;align-items:baseline;gap:8px}
+.pop .r{display:flex;align-items:baseline;gap:8px;height:22px;line-height:22px}
 .pop .r span{flex:1}
 .pop .r b{font:700 15px var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
 .pop .r em{font:700 15px var(--num);font-style:normal;min-width:52px;text-align:right}
@@ -176,7 +176,7 @@ var A=r.nulled?'<div class="pc A"><small>SNKR A</small><b class="na" title="Giá
 var P=r.p?'<div class="pc P"><small>SNKR PSA10 <em>('+r.pc+')</em></small><b style="--n:'+fmt(r.p).length+'">'+fmt(r.p)+'</b></div>':'<div class="pc P"><small>SNKR PSA10</small><b class="na">không có</b></div>';
 function dl(lab,b){if(pY==null||b==null)return '<div class="dl"><span>'+lab+'</span><b class="na">–</b><em></em></div>';var d=pY-b;return '<div class="dl"><span>'+lab+'</span><b class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'−')+yen(Math.abs(d))+'</b><em>×'+(pY/b).toFixed(2)+'</em></div>'}
 var pop;if(r.ptot){var g=r.p10/r.ptot,cl=g>=.8?'hi':g<.5?'lo':'mid';pop='<a class="pop '+cl+'" href="https://www.psacard.com'+esc(r.purl||'')+'" target="_blank" rel="noopener" title="'+esc(r.pset||'')+'"><div class="r"><span>PSA Pop</span><b>'+r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US')+'</b><em>'+(g*100).toFixed(1)+'%</em></div><div class="track"><i style="width:'+(g*100).toFixed(1)+'%"></i></div><div class="pset">'+esc(r.pset||'')+'</div></a>'}
-else pop='<div class="pop none"><div class="r"><span>PSA Pop</span><b>không tìm thấy</b></div></div>';
+else pop='<div class="pop none"><div class="r"><span>PSA Pop</span><b>không tìm thấy</b><em></em></div><div class="track"></div><div class="pset">Chưa có trang tương ứng trên PSA</div></div>';
 var url='https://snkrdunk.com/en/trading-cards/'+r.id;
 return '<article class="c"><a class="ph" href="'+url+'" target="_blank" rel="noopener" aria-label="'+esc(r.t)+'"><span class="chip '+r.g+'">'+r.g+'</span><span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onerror="this.outerHTML=\'<span class=noimg>Không tải được ảnh</span>\'"></span></a>'+
 '<a class="nm" href="'+url+'" target="_blank" rel="noopener" title="'+esc(r.n)+'"><div class="t">'+(r.cd?'<span class="code">'+hl(r.cd,T)+'</span>':'')+'<span class="ttl">'+hl(r.t,T)+'</span></div>'+(r.st?'<div class="set">'+hl(r.st,T)+'</div>':'')+'</a>'+
