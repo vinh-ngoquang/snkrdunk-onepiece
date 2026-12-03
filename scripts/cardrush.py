@@ -1,0 +1,209 @@
+"""Ghép giá Rank A từ Cardrush (cardrush-op.jp) cho các thẻ SNKRDUNK.
+
+Cách ghép: lấy mã thẻ (OP01-025, P-084...) từ tên SNKRDUNK, tìm mã đó trên Cardrush,
+giữ các sản phẩm "Rank A" (không có tiền tố 〔状態A-〕〔状態B〕〔PSA10鑑定済〕..., không phải bản
+tiếng Anh/Trung/Hàn), rồi chọn sản phẩm có ảnh giống ảnh SNKRDUNK nhất (perceptual hash).
+"""
+import html as htmllib
+import io
+import re
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import requests
+from PIL import Image
+
+CR = "https://www.cardrush-op.jp"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+CODE_RE = re.compile(r"\[\s*((?:OP|ST|EB|PRB)\d{2}-\d{3}|P-\d{3})")
+NOT_JP = re.compile(r"英語版|中国版|韓国版|繁体字|簡体字|フランス語|海外|Asia|アジア")
+MATCH_MAX = 20      # khoảng cách hash tối đa (trên 256 bit) để coi là cùng thẻ
+
+s = requests.Session()
+s.headers.update({"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"})
+_lock = threading.Lock()
+_next = [0.0]
+
+
+def _throttle(gap):
+    with _lock:
+        now = time.monotonic()
+        wait = _next[0] - now
+        _next[0] = max(now, _next[0]) + gap
+    if wait > 0:
+        time.sleep(wait)
+
+
+def _get(url, params=None, gap=0.5, tries=5):
+    for i in range(tries):
+        _throttle(gap)
+        try:
+            r = s.get(url, params=params, timeout=30)
+            if r.status_code == 200:
+                return r
+            if r.status_code == 429:
+                time.sleep(30 * (i + 1))
+                continue
+            if r.status_code == 404:
+                return None
+        except requests.RequestException as e:
+            print(f"  cardrush lỗi {e}", file=sys.stderr)
+        time.sleep(2 * (i + 1))
+    return None
+
+
+ITEM_RE = re.compile(
+    r'data-product-id="(\d+)".*?<img src="([^"]+)".*?class="goods_name">(.*?)</span>\s*<wbr'
+    r'.*?class="figure">([\d,]+)円.*?class="stock">([^<]*)<', re.S)
+
+
+def search(code):
+    items, page = [], 1
+    while True:
+        r = _get(f"{CR}/product-list", {"keyword": code, "num": 100, "page": page})
+        if r is None:
+            break
+        found = ITEM_RE.findall(r.text)
+        for pid, img, name, price, stock in found:
+            name = htmllib.unescape(re.sub(r"<[^>]+>", "", name)).strip()
+            m = re.search(r"(\d+)", stock)
+            items.append({
+                "id": pid, "img": img, "name": name,
+                "price": int(price.replace(",", "")),
+                "stock": int(m.group(1)) if m and "在庫数" in stock else 0,
+            })
+        if len(found) < 100 or page >= 5:
+            break
+        page += 1
+    return items
+
+
+def rank_a(items, code):
+    out = []
+    for it in items:
+        n = it["name"]
+        if n.startswith("〔") or n.startswith("【") or n.startswith("《"):
+            continue          # 〔状態A-〕〔状態B〕〔PSA10鑑定済〕... hoặc pack/box
+        if NOT_JP.search(n):
+            continue
+        if "{" + code not in n.replace("｛", "{"):
+            continue
+        out.append(it)
+    return out
+
+
+# ---------- so sánh ảnh ----------
+_img_cache = {}
+
+
+def _load(url, gap):
+    if url in _img_cache:
+        return _img_cache[url]
+    h = None
+    r = _get(url, gap=gap, tries=3)
+    if r is not None:
+        try:
+            h = phash(Image.open(io.BytesIO(r.content)))
+        except Exception as e:  # noqa: BLE001
+            print(f"  ảnh lỗi {url}: {e}", file=sys.stderr)
+    _img_cache[url] = h
+    return h
+
+
+def phash(im):
+    im = im.convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    im = Image.alpha_composite(bg, im).convert("L")
+    # cắt phần nền trắng xung quanh lá bài
+    box = im.point(lambda v: 255 if v < 235 else 0).getbbox()
+    if box:
+        im = im.crop(box)
+    w, h = im.size
+    # bỏ 8% viền để giảm ảnh hưởng khung/bo góc
+    im = im.crop((int(w * .08), int(h * .08), int(w * .92), int(h * .92)))
+    im = im.resize((17, 16), Image.LANCZOS)
+    px = list(im.getdata())
+    bits = 0
+    for y in range(16):
+        for x in range(16):
+            bits = (bits << 1) | (px[y * 17 + x] > px[y * 17 + x + 1])
+    return bits
+
+
+def dist(a, b):
+    return bin(a ^ b).count("1")
+
+
+# ---------- gợi ý bằng chữ để phân xử khi ảnh giống nhau ----------
+HINTS = [
+    (re.compile(r"Opened", re.I), "開封"),
+    (re.compile(r"Serial", re.I), "シリアル"),
+    (re.compile(r"Manga|Comic", re.I), "漫画"),
+    (re.compile(r"Wanted", re.I), "手配書"),
+    (re.compile(r"-P\b|SP\b|Parallel", re.I), "パラレル"),
+]
+
+
+def text_score(sn_name, cr_name):
+    sc = 0
+    for pat, jp in HINTS:
+        a, b = bool(pat.search(sn_name)), jp in cr_name
+        sc += 1 if a == b else -1
+    if "未開封" in cr_name and re.search(r"Opened", sn_name, re.I):
+        sc -= 2
+    return sc
+
+
+def attach(cards, workers=6):
+    """Thêm trường cr (giá yên), crs (tồn kho), cru (link), crn (tên Cardrush) vào cards."""
+    by_code = {}
+    for c in cards:
+        m = CODE_RE.search(c["n"])
+        if m:
+            by_code.setdefault(m.group(1), []).append(c)
+    print(f"Cardrush: {len(by_code)} mã thẻ cần tra")
+
+    def do_code(code):
+        cands = rank_a(search(code), code)
+        return code, cands
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        results = dict(ex.map(do_code, list(by_code)))
+
+    # tải & băm ảnh (CDN, cho phép nhanh hơn)
+    urls = {c["img"] + "?size=m" for code in by_code for c in by_code[code]}
+    urls |= {it["img"] for v in results.values() for it in v}
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        list(ex.map(lambda u: _load(u, 0.05), urls))
+
+    matched = 0
+    for code, cs in by_code.items():
+        cands = results.get(code) or []
+        for c in cs:
+            c["cr"] = c["crs"] = c["cru"] = c["crn"] = None
+            hs = _img_cache.get(c["img"] + "?size=m")
+            if hs is None or not cands:
+                continue
+            scored = []
+            for it in cands:
+                hc = _img_cache.get(it["img"])
+                if hc is None:
+                    continue
+                scored.append((dist(hs, hc), -text_score(c["n"], it["name"]), -it["stock"], it["price"], it))
+            if not scored:
+                continue
+            scored.sort(key=lambda x: x[:4])
+            best_d = scored[0][0]
+            if best_d > MATCH_MAX:
+                continue
+            # trong nhóm ảnh gần như trùng nhau (±4 bit), ưu tiên khớp chữ rồi còn hàng
+            near = [x for x in scored if x[0] <= best_d + 4]
+            near.sort(key=lambda x: (x[1], x[2] == 0, x[3]))
+            it = near[0][4]
+            c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"], crd=best_d)
+            matched += 1
+    print(f"Cardrush: ghép được {matched}/{len(cards)} thẻ")
+    return cards
