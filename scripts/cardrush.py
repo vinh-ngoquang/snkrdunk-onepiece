@@ -206,8 +206,15 @@ def attach(cards, workers=6):
             hs = _img_cache.get(c["img"] + "?size=m")
             if hs is None or not cands:
                 continue
+            pool = cands
+            # nền vàng / nền bạc: cùng tranh, ảnh xám gần như trùng -> phân bằng chữ
+            for pat, jp in ((r"Gold", "金"), (r"Silver", "銀")):
+                if re.search(pat, c["n"], re.I):
+                    pool = [it for it in pool if jp in it["name"]]
+            if re.search(r"Gold|Silver", c["n"], re.I) is None:
+                pool = [it for it in pool if not re.search(r"[金銀]背景", it["name"])] or pool
             scored = []
-            for it in cands:
+            for it in pool:
                 hc = _img_cache.get(it["img"])
                 if hc is None:
                     continue
