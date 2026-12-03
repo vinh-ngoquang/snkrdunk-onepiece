@@ -4,9 +4,9 @@ Trang so sánh **giá thấp nhất đang bán** của hạng **Rank A** và **P
 
 | Nhóm | Cách lấy |
 |---|---|
-| SPC | tìm `spc`, tên có "SPC" |
+| SPC | tên có "SPC" |
 | Manga | `(Manga Alt Art)` + `(Comic Parallel)` |
-| Promo | `Promotional Card` |
+| Promo | mọi thẻ không thuộc booster/deck thường: "Promotional Card", quà giải đấu (Flagship Battle souvenir, Prize…), tạp chí Jump, Premium Card Collection, thẻ mã P-xxx… |
 
 - Giá SNKRDUNK EN trả về USD, được quy đổi sang yên theo tỷ giá USD/JPY lấy lúc chạy (open.er-api.com).
 - Thẻ có giá A cao hơn PSA 10 thì giá A được để trống.

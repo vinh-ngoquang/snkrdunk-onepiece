@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -29,61 +30,112 @@ HEADERS = {
     "Referer": "https://snkrdunk.com/en/",
 }
 
-# (nhóm, từ khóa, chỉ lọc One Piece qua tham số brandIds?, regex tên bắt buộc)
-GROUPS = [
-    ("SPC", "spc", False, re.compile(r"SPC")),
-    ("Manga", "Manga Alt Art", True, re.compile(r"Manga Alt Art|Comic Parallel", re.I)),
-    ("Manga", "Comic Parallel", True, re.compile(r"Manga Alt Art|Comic Parallel", re.I)),
-    ("Promo", "Promotional Card", True, None),
-]
 NON_JP = re.compile(r"\[(EN|CN|FR|ZH|KR|Aisa ver\.|Asia ver\.)\]|for Asia|\[English Ver\.\]", re.I)
+SPC_RE = re.compile(r"SPC")
+MANGA_RE = re.compile(r"Manga Alt Art|Comic Parallel", re.I)
+# Bộ phát hành thường (không phải promo): booster, deck...
+REGULAR_SET = re.compile(
+    r"^(Booster Pack|Extra Booster|Premium Booster|Starter Deck|Start Deck|Start Dacks|"
+    r"Ultimate Deck|Ultra Deck|Family Deck|Booster|Deck)\b", re.I)
+PROMO_HINT = re.compile(r"Promotional Card|\[P-\d+|\bP-\d{3}\b", re.I)
+# Từ khóa phụ để bắt thẻ promo nằm ngoài giới hạn phân trang của tìm kiếm tổng
+EXTRA_KEYWORDS = [
+    "spc", "Manga Alt Art", "Comic Parallel", "Promotional Card", "souvenir", "Prize",
+    "Campaign", "Jump", "Victory", "Winner", "Tournament", "Event", "Flagship",
+    "Championship", "Champion Ship", "Premium Card Collection", "Promotion", "Anniversary",
+    "Battle", "Collection", "Set", "Pack", "Gift", "Benefits", "Meetup", "Trophy",
+]
 
 session = requests.Session()
 session.headers.update(HEADERS)
 
+# Giới hạn tốc độ chung cho mọi luồng để không bị SNKRDUNK trả 429
+_lock = threading.Lock()
+_next_at = [0.0]
+MIN_INTERVAL = 0.3  # giây giữa 2 request
 
-def get_json(path, params, tries=4):
+
+def _throttle():
+    with _lock:
+        now = time.monotonic()
+        wait = _next_at[0] - now
+        _next_at[0] = max(now, _next_at[0]) + MIN_INTERVAL
+    if wait > 0:
+        time.sleep(wait)
+
+
+def get_json(path, params, tries=8):
     for i in range(tries):
+        _throttle()
         try:
             r = session.get(BASE + path, params=params, timeout=30)
             if r.status_code == 200:
                 return r.json()
+            if r.status_code == 429:
+                pause = int(r.headers.get("Retry-After") or 0) or min(30 * (i + 1), 180)
+                print(f"  429 – nghỉ {pause}s", file=sys.stderr)
+                with _lock:
+                    _next_at[0] = max(_next_at[0], time.monotonic() + pause)
+                continue
+            if r.status_code in (400, 404):
+                return None
             print(f"  HTTP {r.status_code} {path} {params}", file=sys.stderr)
         except requests.RequestException as e:
             print(f"  lỗi {e} {path}", file=sys.stderr)
-        time.sleep(1.5 * (i + 1))
+        time.sleep(2 * (i + 1))
     raise RuntimeError(f"Không lấy được {path} {params}")
+
+
+def set_name(name):
+    m = re.search(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:for Asia)?\s*$", name, re.I)
+    return m.group(1).replace('"', "").strip() if m else ""
+
+
+def classify(name):
+    if SPC_RE.search(name):
+        return "SPC"
+    if MANGA_RE.search(name):
+        return "Manga"
+    s = set_name(name)
+    if PROMO_HINT.search(name) or (s and not REGULAR_SET.search(s)):
+        return "Promo"
+    return None
+
+
+def crawl(keyword, max_pages=100):
+    out = []
+    for page in range(1, max_pages + 1):
+        j = get_json("/v2/search", {
+            "keyword": keyword, "page": page, "perPage": 100, "stock": "any",
+            "itemConditions": "brand_new,brand_new_sealed", "brandIds": "onepiece",
+        })
+        prods = ((j or {}).get("search") or {}).get("products") or []
+        if not prods:
+            break
+        out.extend(prods)
+    return out
 
 
 def list_cards():
     items = {}
-    for group, kw, brand_only, must in GROUPS:
-        for page in range(1, 60):
-            params = {
-                "keyword": kw, "page": page, "perPage": 100, "stock": "any",
-                "itemConditions": "brand_new,brand_new_sealed",
-            }
-            if brand_only:
-                params["brandIds"] = "onepiece"
-            prods = get_json("/v2/search", params)["search"].get("products") or []
-            if not prods:
-                break
-            for x in prods:
-                if x.get("productTypeGB") != "tradingCardSingle":
-                    continue
-                if (x.get("supershipLog") or {}).get("brandId") != "onepiece":
-                    continue
-                name = x["name"]
-                if must and not must.search(name):
-                    continue
-                if NON_JP.search(name):
-                    continue
-                m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
-                if not m:
-                    continue
+    for kw in [""] + EXTRA_KEYWORDS:
+        before = len(items)
+        for x in crawl(kw):
+            if x.get("productTypeGB") != "tradingCardSingle":
+                continue
+            if (x.get("supershipLog") or {}).get("brandId") != "onepiece":
+                continue
+            name = x["name"]
+            if NON_JP.search(name):
+                continue
+            g = classify(name)
+            if not g:
+                continue
+            m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
+            if m:
                 pid = m.group(1)
-                items.setdefault(pid, {"id": pid, "g": group, "n": name, "img": x.get("thumbnailUrl", "")})
-        print(f"{group:6s} '{kw}': tổng {len(items)} thẻ")
+                items.setdefault(pid, {"id": pid, "g": g, "n": name, "img": x.get("thumbnailUrl", "")})
+        print(f"'{kw or '(tất cả)'}': +{len(items) - before} → {len(items)} thẻ")
     return list(items.values())
 
 
@@ -123,7 +175,7 @@ def main():
     cards = list_cards()
     if len(cards) < 50:
         sys.exit(f"Chỉ lấy được {len(cards)} thẻ – có thể SNKRDUNK chặn, dừng để giữ trang cũ.")
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         cards = list(ex.map(add_prices, cards))
     cards.sort(key=lambda c: int(c["id"]))
 
