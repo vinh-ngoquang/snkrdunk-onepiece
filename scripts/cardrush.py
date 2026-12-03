@@ -228,4 +228,30 @@ def attach(cards, workers=6):
             c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"], crd=best_d)
             matched += 1
     print(f"Cardrush: ghép được {matched}/{len(cards)} thẻ")
+    share(cards)
+    return cards
+
+
+def share(cards):
+    """Chỉ SPC/Manga: thẻ cùng tên + cùng mã (chỉ khác bộ phát hành, vd OP06 vs PRB01) dùng chung giá Cardrush
+    nếu trong nhóm chỉ ghép được đúng 1 sản phẩm Cardrush."""
+    groups = {}
+    for c in cards:
+        m = re.match(r"(.*?\[[A-Z]{1,4}\d{0,2}-\d{3}\s*\])", c["n"])
+        if m and c.get("g") in ("SPC", "Manga"):
+            key = re.sub(r"[^a-z0-9]+", "", m.group(1).lower())
+            groups.setdefault(key, []).append(c)
+    n = 0
+    for cs in groups.values():
+        hit = {c["cru"]: c for c in cs if c.get("cru")}
+        if len(hit) != 1:
+            continue
+        src = next(iter(hit.values()))
+        for c in cs:
+            if not c.get("cru"):
+                for k in ("cr", "crs", "cru", "crn", "crd"):
+                    c[k] = src.get(k)
+                c["crshared"] = True
+                n += 1
+    print(f"Cardrush: dùng chung giá cho {n} thẻ cùng mã")
     return cards
