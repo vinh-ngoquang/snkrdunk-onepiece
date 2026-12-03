@@ -55,9 +55,22 @@ def _get(url, params=None, gap=0.5, tries=5):
     return None
 
 
-ITEM_RE = re.compile(
-    r'data-product-id="(\d+)".*?<img src="([^"]+)".*?class="goods_name">(.*?)</span>\s*<wbr'
-    r'.*?class="figure">([\d,]+)円.*?class="stock">([^<]*)<', re.S)
+RE_ID = re.compile(r'data-product-id="(\d+)"')
+RE_IMG = re.compile(r'<img src="([^"]+)"')
+RE_NAME = re.compile(r'class="goods_name">(.*?)</span>\s*<wbr', re.S)
+RE_PRICE = re.compile(r'class="figure">([\d,]+)円')
+RE_STOCK = re.compile(r'class="stock">([^<]*)<')
+
+
+def parse(html):
+    out = []
+    for chunk in html.split('<div class="item_data"')[1:]:
+        chunk = chunk[:6000]
+        i, im, nm, pr, st = (RE_ID.search(chunk), RE_IMG.search(chunk), RE_NAME.search(chunk),
+                             RE_PRICE.search(chunk), RE_STOCK.search(chunk))
+        if i and im and nm and pr:
+            out.append((i.group(1), im.group(1), nm.group(1), pr.group(1), st.group(1) if st else ""))
+    return out
 
 
 def search(code):
@@ -66,7 +79,7 @@ def search(code):
         r = _get(f"{CR}/product-list", {"keyword": code, "num": 100, "page": page})
         if r is None:
             break
-        found = ITEM_RE.findall(r.text)
+        found = parse(r.text)
         for pid, img, name, price, stock in found:
             name = htmllib.unescape(re.sub(r"<[^>]+>", "", name)).strip()
             m = re.search(r"(\d+)", stock)
@@ -170,14 +183,19 @@ def attach(cards, workers=6):
         cands = rank_a(search(code), code)
         return code, cands
 
+    t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=3) as ex:
         results = dict(ex.map(do_code, list(by_code)))
+    print(f"Cardrush: tra xong {len(results)} mã trong {time.monotonic() - t0:.0f}s, "
+          f"{sum(len(v) for v in results.values())} sản phẩm Rank A")
 
     # tải & băm ảnh (CDN, cho phép nhanh hơn)
     urls = {c["img"] + "?size=m" for code in by_code for c in by_code[code]}
     urls |= {it["img"] for v in results.values() for it in v}
+    t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=workers) as ex:
         list(ex.map(lambda u: _load(u, 0.05), urls))
+    print(f"Cardrush: băm {len(urls)} ảnh trong {time.monotonic() - t0:.0f}s")
 
     matched = 0
     for code, cs in by_code.items():
