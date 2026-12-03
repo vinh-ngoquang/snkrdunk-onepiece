@@ -6,11 +6,13 @@ tiếng Anh/Trung/Hàn), rồi chọn sản phẩm có ảnh giống ảnh SNKRD
 """
 import html as htmllib
 import io
+import json
 import re
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import requests
 from PIL import Image
@@ -181,12 +183,12 @@ def attach(cards, workers=6):
     print(f"Cardrush: {len(by_code)} mã thẻ cần tra")
 
     def do_code(code):
-        cands = rank_a(search(code), code)
-        return code, cands
+        return code, search(code)
 
     t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=3) as ex:
-        results = dict(ex.map(do_code, list(by_code)))
+        raw = dict(ex.map(do_code, list(by_code)))
+    results = {code: rank_a(items, code) for code, items in raw.items()}
     print(f"Cardrush: tra xong {len(results)} mã trong {time.monotonic() - t0:.0f}s, "
           f"{sum(len(v) for v in results.values())} sản phẩm Rank A")
 
@@ -238,8 +240,38 @@ def attach(cards, workers=6):
             c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"], crd=best_d)
             matched += 1
     print(f"Cardrush: ghép được {matched}/{len(cards)} thẻ")
+    apply_overrides(cards, raw)
     share(cards)
     return cards
+
+
+OVERRIDES = Path(__file__).resolve().parent.parent / "data" / "cardrush_overrides.json"
+
+
+def apply_overrides(cards, raw):
+    """Ghép tay đã kiểm tra: data/cardrush_overrides.json = {snkrdunk_id: cardrush_product_id}.
+    Giá và tồn kho vẫn lấy mới mỗi ngày từ kết quả tìm kiếm của mã thẻ đó."""
+    if not OVERRIDES.exists():
+        return
+    ov = json.loads(OVERRIDES.read_text(encoding="utf-8")).get("cards", {})
+    items = {it["id"]: it for v in raw.values() for it in v}
+    n = 0
+    for c in cards:
+        pid = ov.get(c["id"])
+        if pid is None:
+            continue
+        if pid == "":                      # ép để trống
+            for k in ("cr", "crs", "cru", "crn", "crd"):
+                c[k] = None
+            n += 1
+            continue
+        it = items.get(str(pid))
+        if it:
+            c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"], crd=None)
+            n += 1
+        else:
+            print(f"  override {c['id']} -> {pid}: không thấy sản phẩm trên Cardrush", file=sys.stderr)
+    print(f"Cardrush: áp {n} ghép tay")
 
 
 def share(cards):
