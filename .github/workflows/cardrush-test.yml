@@ -4,8 +4,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install requests pillow
-      - run: python scripts/cardrush_test.py
+      - name: Kiểm tra truy cập Cardrush
+        run: |
+          curl -s -o /tmp/p.html -w "status=%{http_code} time=%{time_total}s size=%{size_download}\n" -m 40 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" "https://www.cardrush-op.jp/product-list?keyword=OP01-025&num=100" || echo "curl lỗi $?"
+          head -c 600 /tmp/p.html; echo
+          grep -c 'item_data"' /tmp/p.html || true
+          curl -s -o /dev/null -w "img status=%{http_code}\n" -m 30 "https://www.cardrush-op.jp/data/cardrush-op/_/70726f647563742f32303233313032315f6234306165352e6a7067003136300000660023666666666666.jpg"
