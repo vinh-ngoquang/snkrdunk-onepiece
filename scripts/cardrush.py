@@ -92,8 +92,25 @@ def clean_img(url):
     return f"{CR}/data/cardrush-op/{path}"
 
 
+class Pool(list):
+    strong = False
+
+
 def narrow(sn, pool):
-    """Lọc ứng viên Cardrush theo chữ, cho các loại mà so ảnh dễ nhầm. Xem RULES.md."""
+    """Lọc ứng viên Cardrush theo chữ, cho các loại mà so ảnh dễ nhầm. Xem RULES.md.
+    Trả về Pool; .strong = True khi chữ đã đủ xác định loại thẻ (Manga/SPC/Championship),
+    lúc đó nếu chỉ còn 1 sản phẩm thì ghép luôn dù ảnh lệch (ảnh SNKRDUNK và Cardrush chụp khác nhau)."""
+    out = _narrow(sn, pool)
+    return out if isinstance(out, Pool) else Pool(out)
+
+
+def _strong(lst):
+    p = Pool(lst)
+    p.strong = True
+    return p
+
+
+def _narrow(sn, pool):
     n = sn["n"]
     g = sn.get("g")
     has = lambda it, w: w in it["name"]
@@ -102,9 +119,9 @@ def narrow(sn, pool):
     if g == "Manga" or re.search(r"Comic Parallel|Manga Alt", n, re.I):
         # Super Parallel có nền riêng: Pirate Crew = 海賊団背景, Knights of God = 神の騎士団背景
         if re.search(r"Pirate Crew", n, re.I):
-            return [it for it in pool if has(it, "海賊団背景")]
+            return _strong([it for it in pool if has(it, "海賊団背景")])
         if re.search(r"Knights Of God", n, re.I):
-            return [it for it in pool if has(it, "神の騎士団背景")]
+            return _strong([it for it in pool if has(it, "神の騎士団背景")])
         if re.search(r"Super Parallel", n, re.I):
             return pool
         pool = [it for it in pool if has(it, "漫画背景")]
@@ -116,16 +133,16 @@ def narrow(sn, pool):
         if logo:   # bản in lại PRB01 có logo góc trái dưới, bản gốc không có
             want = "ロゴ有" if re.search(r"Premium Booster", n, re.I) else "ロゴ無"
             pool = [it for it in pool if has(it, want)]
-        return pool
+        return _strong(pool)
 
     # SPC = bản 【SP】 trên Cardrush (和柄, タロット柄, 白黒, 手配書, 金/銀背景, アニメ...)
     if g == "SPC":
         if re.search(r"Wanted", n, re.I):
-            return [it for it in pool if has(it, "手配書")]
+            return _strong([it for it in pool if has(it, "手配書")])
         sp = [it for it in pool if "【SP】" in it["name"] or "/SP】" in it["name"] or "アニメ" in it["name"]]
         if True:
             sp = [it for it in sp if not has(it, "手配書") and not has(it, "漫画背景")]
-        return sp
+        return _strong(sp)
 
     # Thẻ giải Championship = (CS…) trên Cardrush, đúng mùa giải
     if re.search(r"Champion\s*ship|\bCS\d", n, re.I):
@@ -139,6 +156,11 @@ def narrow(sn, pool):
             if tags:   # mùa giải phải khớp, không khớp thì để trống
                 cs = [it for it in cs if any(t in it["name"] for t in tags)]
             pool = cs
+            strong = bool(tags)
+        else:
+            strong = False
+    else:
+        strong = False
 
     # Đã bóc / chưa bóc: mặc định là bản đã bóc (không lấy 未開封) nếu có lựa chọn khác
     if re.search(r"Unopened", n, re.I):
@@ -149,7 +171,7 @@ def narrow(sn, pool):
     else:
         op = [it for it in pool if not has(it, "未開封")]
         pool = op or pool
-    return pool
+    return _strong(pool) if strong else Pool(pool)
 
 
 def search(code):
@@ -295,6 +317,13 @@ def attach(cards, workers=6):
             if re.search(r"Gold|Silver", c["n"], re.I) is None:
                 pool = [it for it in pool if not re.search(r"[金銀]背景", it["name"])] or pool
             pool = narrow(c, pool)
+            if pool.strong and len(pool) == 1:
+                it = pool[0]
+                hc = _img_cache.get(it["img"])
+                c.update(cr=it["price"], crs=it["stock"], cru=f"{CR}/product/{it['id']}", crn=it["name"],
+                         crd=dist(hs, hc) if hc is not None else None)
+                matched += 1
+                continue
             scored = []
             for it in pool:
                 hc = _img_cache.get(it["img"])

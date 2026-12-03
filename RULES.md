@@ -25,6 +25,7 @@ Tài liệu này ghi lại mọi quy tắc và các trường hợp sửa tay, �
   - Super Parallel: Pirate Crew → 海賊団背景, Knights of God → 神の騎士団背景.
   - SPC → chỉ bản 【SP】/…/SP】 hoặc アニメ (和柄, タロット柄, 白黒/赤背景, 金/銀背景…), loại 手配書 và 漫画背景. SPC Wanted → 手配書.
   - Thẻ giải Championship (SNKRDUNK ghi "Championship"/"Champion Ship") → sản phẩm có (CS…), đúng mùa: "26-27" → CS26-27, "2024" → CS2024, "2025" → CS25-… Không khớp mùa thì để trống.
+  - Khi lọc chữ đã đủ chắc (Manga, Super Parallel, SPC, Wanted, Championship có mùa giải) và chỉ còn **đúng 1** sản phẩm → ghép luôn, không cần ảnh khớp (ảnh SNKRDUNK và Cardrush thường chụp khác nhau). Còn nhiều hơn 1 thì so ảnh để chọn.
   - Đã bóc / chưa bóc: SNKRDUNK ghi "Unopened" → 未開封. Ghi rõ "Opened" → không bao giờ lấy 未開封. Không ghi gì → ưu tiên bản đã bóc, chỉ lấy 未開封 khi Cardrush không có bản nào khác.
 - **Ghép tay:** `data/cardrush_overrides.json` = `{SNKRDUNK id: Cardrush product id}`. Giá trị rỗng `""` nghĩa là ép để trống. Giá và tồn kho vẫn lấy mới mỗi ngày, chỉ cố định sản phẩm được ghép.
 - **Dùng chung giá:** với SPC/Manga, các thẻ cùng tên và cùng mã (chỉ khác bộ phát hành, ví dụ OP06 và PRB01) dùng chung giá Cardrush nếu cả nhóm chỉ ghép được một sản phẩm. Không áp dụng cho Promo.
