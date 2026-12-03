@@ -19,6 +19,13 @@ Tài liệu này ghi lại mọi quy tắc và các trường hợp sửa tay, �
 - Ghép bằng so ảnh (dHash): khoảng cách ≤ 80, và thẻ khớp nhất phải gần hơn thẻ khác ảnh tiếp theo ít nhất 25. Không chắc thì để trống.
 - **Nền vàng / nền bạc:** tên SNKRDUNK có "Gold" thì chỉ ghép với sản phẩm có 金, có "Silver" thì chỉ ghép với 銀. Thẻ không có Gold/Silver thì không ghép với sản phẩm 金背景/銀背景.
 - **Anime 25th Collection:** chỉ ghép với sản phẩm Cardrush có chữ アニメ (bản 金文字/アニメイラスト), không ghép với bản thường.
+- **Ảnh hết hàng:** ảnh thu nhỏ của sản phẩm hết hàng bị đóng dấu "SOLD OUT" làm so ảnh trượt. Script giải mã link ảnh (đoạn hex) để lấy ảnh gốc không có dấu (`/data/cardrush-op/product/…`).
+- **Lọc theo chữ trước khi so ảnh (`narrow()`):**
+  - Manga / Comic Parallel → chỉ sản phẩm 漫画背景. Red Comic Parallel → レッドパラレル, bản thường thì loại レッド. Có cả bản 左下ロゴ無 và ロゴ有 → bộ Premium Booster lấy ロゴ有 (bản in lại PRB01), bộ gốc lấy ロゴ無.
+  - Super Parallel: Pirate Crew → 海賊団背景, Knights of God → 神の騎士団背景.
+  - SPC → chỉ bản 【SP】/…/SP】 hoặc アニメ (和柄, タロット柄, 白黒/赤背景, 金/銀背景…), loại 手配書 và 漫画背景. SPC Wanted → 手配書.
+  - Thẻ giải Championship (SNKRDUNK ghi "Championship"/"Champion Ship") → sản phẩm có (CS…), đúng mùa: "26-27" → CS26-27, "2024" → CS2024, "2025" → CS25-… Không khớp mùa thì để trống.
+  - Đã bóc / chưa bóc: SNKRDUNK ghi "Unopened" → 未開封. Ghi rõ "Opened" → không bao giờ lấy 未開封. Không ghi gì → ưu tiên bản đã bóc, chỉ lấy 未開封 khi Cardrush không có bản nào khác.
 - **Ghép tay:** `data/cardrush_overrides.json` = `{SNKRDUNK id: Cardrush product id}`. Giá trị rỗng `""` nghĩa là ép để trống. Giá và tồn kho vẫn lấy mới mỗi ngày, chỉ cố định sản phẩm được ghép.
 - **Dùng chung giá:** với SPC/Manga, các thẻ cùng tên và cùng mã (chỉ khác bộ phát hành, ví dụ OP06 và PRB01) dùng chung giá Cardrush nếu cả nhóm chỉ ghép được một sản phẩm. Không áp dụng cho Promo.
 
@@ -65,3 +72,6 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 | Luffy ST30-012 Extra Grand Battle | bỏ Pop đã ghép nhầm sang ST01-012 | psa_pop.json |
 | Koby / Nami P PRB01 bản thường | bỏ Pop Holofoil (thuộc về bản Full Art) | psa_pop.json |
 | Luffy / Zoro / Kid / Law Manga PRB01 | để trống: PSA chưa có trang cho bản này | — |
+| Hancock OP14-112 / Crocodile Top Prize CS26-27 | trước trống do ảnh SOLD OUT; nay ghép bản CS26-27 đã bóc | quy tắc trong cardrush.py |
+| Ace OP13-119 Red Comic Parallel | trước ghép nhầm bản Manga thường; nay レッドパラレル | quy tắc trong cardrush.py |
+| Mihawk / Benn Beckman / Luffy / Nami / Robin ":Opened" | trước ghép nhầm bản 未開封; nay chỉ lấy bản đã bóc hoặc để trống | quy tắc trong cardrush.py |

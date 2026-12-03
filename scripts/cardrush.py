@@ -76,6 +76,82 @@ def parse(html):
     return out
 
 
+SOLD = "534f4c44204f5554"   # "SOLD OUT" (hex) trong link ảnh thu nhỏ của sản phẩm hết hàng
+
+
+def clean_img(url):
+    """Ảnh thu nhỏ của sản phẩm hết hàng có chữ SOLD OUT đè lên -> so ảnh bị lệch.
+    Link dạng .../_/<hex>.jpg, đoạn hex đầu (tới byte 00) là đường dẫn ảnh gốc không có dấu."""
+    m = re.search(r"/_/([0-9a-f]+)\.\w+$", url)
+    if not m or SOLD not in m.group(1):
+        return url
+    try:
+        path = bytes.fromhex(m.group(1)).split(b"\x00")[0].decode()
+    except ValueError:
+        return url
+    return f"{CR}/data/cardrush-op/{path}"
+
+
+def narrow(sn, pool):
+    """Lọc ứng viên Cardrush theo chữ, cho các loại mà so ảnh dễ nhầm. Xem RULES.md."""
+    n = sn["n"]
+    g = sn.get("g")
+    has = lambda it, w: w in it["name"]
+
+    # Manga / Comic Parallel = 漫画背景 (không phải 海賊旗背景, 赤背景...)
+    if g == "Manga" or re.search(r"Comic Parallel|Manga Alt", n, re.I):
+        # Super Parallel có nền riêng: Pirate Crew = 海賊団背景, Knights of God = 神の騎士団背景
+        if re.search(r"Pirate Crew", n, re.I):
+            return [it for it in pool if has(it, "海賊団背景")]
+        if re.search(r"Knights Of God", n, re.I):
+            return [it for it in pool if has(it, "神の騎士団背景")]
+        if re.search(r"Super Parallel", n, re.I):
+            return pool
+        pool = [it for it in pool if has(it, "漫画背景")]
+        if re.search(r"Red Comic", n, re.I):
+            pool = [it for it in pool if has(it, "レッド")]
+        else:
+            pool = [it for it in pool if not has(it, "レッド")]
+        logo = [it for it in pool if "ロゴ" in it["name"]]
+        if logo:   # bản in lại PRB01 có logo góc trái dưới, bản gốc không có
+            want = "ロゴ有" if re.search(r"Premium Booster", n, re.I) else "ロゴ無"
+            pool = [it for it in pool if has(it, want)]
+        return pool
+
+    # SPC = bản 【SP】 trên Cardrush (和柄, タロット柄, 白黒, 手配書, 金/銀背景, アニメ...)
+    if g == "SPC":
+        if re.search(r"Wanted", n, re.I):
+            return [it for it in pool if has(it, "手配書")]
+        sp = [it for it in pool if "【SP】" in it["name"] or "/SP】" in it["name"] or "アニメ" in it["name"]]
+        if True:
+            sp = [it for it in sp if not has(it, "手配書") and not has(it, "漫画背景")]
+        return sp
+
+    # Thẻ giải Championship = (CS…) trên Cardrush, đúng mùa giải
+    if re.search(r"Champion\s*ship|\bCS\d", n, re.I):
+        cs = [it for it in pool if re.search(r"[(/]CS", it["name"])]
+        if cs:
+            tags = []
+            for a, b in re.findall(r"\b(\d{2})-(\d{2})\b", n):
+                tags.append(f"CS{a}-{b}")
+            for y in re.findall(r"\b20(\d{2})\b", n):
+                tags += [f"CS20{y}", f"CS{y}-"]
+            if tags:   # mùa giải phải khớp, không khớp thì để trống
+                cs = [it for it in cs if any(t in it["name"] for t in tags)]
+            pool = cs
+
+    # Đã bóc / chưa bóc: mặc định là bản đã bóc (không lấy 未開封) nếu có lựa chọn khác
+    if re.search(r"Unopened", n, re.I):
+        un = [it for it in pool if has(it, "未開封")]
+        pool = un or pool
+    elif re.search(r"\bOpened\b", n, re.I):     # ghi rõ đã bóc -> không bao giờ lấy bản chưa bóc
+        pool = [it for it in pool if not has(it, "未開封")]
+    else:
+        op = [it for it in pool if not has(it, "未開封")]
+        pool = op or pool
+    return pool
+
+
 def search(code):
     items, page = [], 1
     while True:
@@ -87,7 +163,7 @@ def search(code):
             name = htmllib.unescape(re.sub(r"<[^>]+>", "", name)).strip()
             m = re.search(r"(\d+)", stock)
             items.append({
-                "id": pid, "img": img, "name": name,
+                "id": pid, "img": clean_img(img), "name": name,
                 "price": int(price.replace(",", "")),
                 "stock": int(m.group(1)) if m and "在庫数" in stock else 0,
             })
@@ -218,6 +294,7 @@ def attach(cards, workers=6):
                 pool = [it for it in pool if "アニメ" in it["name"]]
             if re.search(r"Gold|Silver", c["n"], re.I) is None:
                 pool = [it for it in pool if not re.search(r"[金銀]背景", it["name"])] or pool
+            pool = narrow(c, pool)
             scored = []
             for it in pool:
                 hc = _img_cache.get(it["img"])
