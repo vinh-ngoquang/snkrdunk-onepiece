@@ -15,3 +15,4 @@ Trang so sánh **giá thấp nhất đang bán** của hạng **Rank A** và **P
 - Mỗi lần chạy lưu một bản dữ liệu vào `data/YYYY-MM-DD.json` để theo dõi giá theo thời gian.
 
 Chạy thử trên máy: `pip install requests && python scripts/scrape.py` rồi mở `site/index.html`.
+- **PSA Pop**: số PSA 10 / tổng số thẻ đã chấm và tỷ lệ PSA 10, lấy từ PSA Population Report (cần đăng nhập nên lấy thủ công qua trình duyệt, lưu ở `data/psa_pop.json`, ngày lấy ghi trong file). Ghép theo số thẻ + tên nhân vật + tên bộ/variety; không chắc chắn thì để trống.

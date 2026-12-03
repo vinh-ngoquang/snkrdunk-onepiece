@@ -196,7 +196,7 @@ def usd_jpy():
 def main():
     if os.environ.get("REBUILD_ONLY") == "1":
         # Chỉ dựng lại trang từ bản dữ liệu mới nhất, không gọi SNKRDUNK
-        latest = sorted(DATA.glob("*.json"))[-1]
+        latest = sorted(DATA.glob("20*.json"))[-1]
         snap = json.loads(latest.read_text(encoding="utf-8"))
         build_site(snap["cards"], snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=False)
         print(f"Dựng lại trang từ {latest.name}")
@@ -218,7 +218,23 @@ def main():
     build_site(cards, usd_jpy(), datetime.now(VN), save=True)
 
 
+def attach_psa(cards):
+    """Gắn Pop PSA (lấy thủ công qua trình duyệt đã đăng nhập, lưu ở data/psa_pop.json)."""
+    f = DATA / "psa_pop.json"
+    if not f.exists():
+        return
+    pop = json.loads(f.read_text(encoding="utf-8"))
+    for c in cards:
+        x = pop.get("cards", {}).get(c["id"])
+        if x:
+            c["p10"], c["ptot"], c["pset"], c["purl"] = x["g10"], x["tot"], x["set"], x.get("url")
+        else:
+            for k in ("p10", "ptot", "pset", "purl"):
+                c.pop(k, None)
+
+
 def build_site(cards, rate, now, save):
+    attach_psa(cards)
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 
