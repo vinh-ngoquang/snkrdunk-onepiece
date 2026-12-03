@@ -22,6 +22,7 @@ Tài liệu này ghi lại mọi quy tắc và các trường hợp sửa tay, �
 - Mỗi ngày chỉ **đọc** `data/psa_pop.json` (SNKRDUNK id → số PSA10, tổng số, bộ · loại, link PSA). File này không tự cập nhật, vì PSA bắt đăng nhập.
 - Mọi ghép Pop đã kiểm tra (kể cả các trường hợp sửa tay bên dưới) đều nằm sẵn trong file này, nên vẫn còn sau mỗi lần cập nhật.
 - Thẻ SNKRDUNK **mới** xuất hiện sau ngày lấy Pop sẽ chưa có Pop cho tới lần lấy Pop tiếp theo.
+- Mỗi thẻ đã ghép có `spec` = `[[headingID, SpecID], …]` (mã thẻ của PSA). Để lấy số Pop mới: đăng nhập psacard.com, chạy `scripts/psa_refresh.js` trong trình duyệt, rồi lưu `window.__psaPopNew` thành `data/psa_pop.json`. Không cần ghép lại.
 
 ## 2. Quy tắc ghép PSA Pop (dùng khi lấy lại Pop)
 
