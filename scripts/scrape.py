@@ -172,6 +172,13 @@ def usd_jpy():
 
 
 def main():
+    if os.environ.get("REBUILD_ONLY") == "1":
+        # Chỉ dựng lại trang từ bản dữ liệu mới nhất, không gọi SNKRDUNK
+        latest = sorted(DATA.glob("*.json"))[-1]
+        snap = json.loads(latest.read_text(encoding="utf-8"))
+        build_site(snap["cards"], snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=False)
+        print(f"Dựng lại trang từ {latest.name}")
+        return
     cards = list_cards()
     if len(cards) < 50:
         sys.exit(f"Chỉ lấy được {len(cards)} thẻ – có thể SNKRDUNK chặn, dừng để giữ trang cũ.")
@@ -179,8 +186,10 @@ def main():
         cards = list(ex.map(add_prices, cards))
     cards.sort(key=lambda c: int(c["id"]))
 
-    rate = usd_jpy()
-    now = datetime.now(VN)
+    build_site(cards, usd_jpy(), datetime.now(VN), save=True)
+
+
+def build_site(cards, rate, now, save):
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 
@@ -195,7 +204,8 @@ def main():
 
     snapshot = {"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
-    (DATA / f"{now:%Y-%m-%d}.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    if save:
+        (DATA / f"{now:%Y-%m-%d}.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
 
     both = sum(1 for c in cards if c["a"] and c["p"])
     print(f"Xong: {len(cards)} thẻ, {both} có cả A và PSA 10, USD/JPY {rate}")
