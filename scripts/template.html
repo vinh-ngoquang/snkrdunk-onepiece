@@ -60,8 +60,8 @@ select{font:500 13px var(--ui);padding:7px 30px 7px 10px;border:1px solid var(--
 main{padding:18px 24px 40px;overflow-x:auto}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(300px,1fr));gap:16px;max-width:2000px;margin:auto}
 .c{background:var(--sleeve);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-width:0}
-.ph{position:relative;display:block;text-decoration:none;background:var(--well);border-radius:9px;overflow:hidden}
-.ph img,.noimg{display:block;width:100%;height:300px;object-fit:cover;transform:scale(1.12)}.noimg{transform:none}
+.ph{position:relative;display:flex;justify-content:center;text-decoration:none;padding:4px 0 2px}.cb{position:relative;display:block;height:300px;aspect-ratio:63/88;border-radius:11px;overflow:hidden;background:var(--well);box-shadow:0 1px 2px rgba(21,32,46,.12),0 6px 16px rgba(21,32,46,.10)}
+.cb img{position:absolute;left:50%;top:50%;width:var(--iw,178%);height:var(--ih,125%);max-width:none;object-fit:cover;transform:translate(-50%,-50%)}.noimg{position:absolute;inset:0;display:flex}
 .noimg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--faint);background:var(--sleeve)}
 .chip{z-index:1;position:absolute;top:8px;left:8px;font:600 11px var(--ui);padding:2px 8px;border-radius:99px;background:var(--sleeve);color:var(--ink);border:1px solid var(--line)}
 .chip.SPC{color:#7A3DB8}.chip.Manga{color:#1F5FAD}.chip.Promo{color:#0F7A55}
@@ -178,7 +178,7 @@ function dl(lab,b){if(pY==null||b==null)return '<div class="dl"><span>'+lab+'</s
 var pop;if(r.ptot){var g=r.p10/r.ptot,cl=g>=.8?'hi':g<.5?'lo':'mid';pop='<a class="pop '+cl+'" href="https://www.psacard.com'+esc(r.purl||'')+'" target="_blank" rel="noopener" title="'+esc(r.pset||'')+'"><div class="r"><span>PSA Pop</span><b>'+r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US')+'</b><em>'+(g*100).toFixed(1)+'%</em></div><div class="track"><i style="width:'+(g*100).toFixed(1)+'%"></i></div><div class="pset">'+esc(r.pset||'')+'</div></a>'}
 else pop='<div class="pop none"><div class="r"><span>PSA Pop</span><b>không tìm thấy</b></div></div>';
 var url='https://snkrdunk.com/en/trading-cards/'+r.id;
-return '<article class="c"><a class="ph" href="'+url+'" target="_blank" rel="noopener" aria-label="'+esc(r.t)+'"><span class="chip '+r.g+'">'+r.g+'</span><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onerror="this.outerHTML=\'<div class=noimg>Không tải được ảnh</div>\'"></a>'+
+return '<article class="c"><a class="ph" href="'+url+'" target="_blank" rel="noopener" aria-label="'+esc(r.t)+'"><span class="chip '+r.g+'">'+r.g+'</span><span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onerror="this.outerHTML=\'<span class=noimg>Không tải được ảnh</span>\'"></span></a>'+
 '<a class="nm" href="'+url+'" target="_blank" rel="noopener" title="'+esc(r.n)+'"><div class="t">'+(r.cd?'<span class="code">'+hl(r.cd,T)+'</span>':'')+'<span class="ttl">'+hl(r.t,T)+'</span></div>'+(r.st?'<div class="set">'+hl(r.st,T)+'</div>':'')+'</a>'+
 '<div class="pr">'+CR+A+P+'</div><div class="dls">'+dl('PSA10 − SNKR A',aY)+dl('PSA10 − Cardrush A',r.cr)+'</div>'+pop+'</article>'}
 document.querySelectorAll('#grp button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#grp button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');grp=b.dataset.v;kp();draw(true)}});
