@@ -6,7 +6,7 @@ import time
 
 import requests
 
-IDS = ["764615", "728128", "159664", "766293", "93520"]
+IDS = ["764615", "766293"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept-Language": "ja-JP,ja;q=0.9"}
 s = requests.Session()
@@ -32,6 +32,9 @@ def chips(html):
         arr = json.loads(html[i:j + 1])
     except ValueError as e:
         return f"parse-error {e} {html[i:i+120]!r}"
+    for c in arr:
+        if c.get("conditionCode") == "trading_card_single_psa10":
+            print("  RAW PSA10 chip:", json.dumps(c, ensure_ascii=False)[:400])
     return {COND[c["conditionCode"]]: (c.get("usedMinPrice"), c.get("listingCount", 0))
             for c in arr if c.get("conditionCode") in COND}
 
