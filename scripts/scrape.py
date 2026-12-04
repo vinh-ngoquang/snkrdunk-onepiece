@@ -236,7 +236,13 @@ def attach_psa(cards):
 HIST_COLS = ["Ngày", "SNKRDUNK ID", "Nhóm", "Mã thẻ", "Tên thẻ", "Bộ phát hành",
              "SNKR A (¥)", "SNKR A số tin", "SNKR PSA10 (¥)", "SNKR PSA10 số tin",
              "Cardrush A (¥)", "Cardrush A tồn kho", "PSA10 Pop", "PSA tổng Pop", "Tỷ lệ PSA10 (%)",
-             "USD/JPY", "PSA bộ · loại", "Link SNKRDUNK", "Link Cardrush"]
+             "USD/JPY", "PSA bộ · loại", "Link SNKRDUNK", "Link Cardrush", "Nhân vật (WT100)", "Hạng yêu thích (WT100)"]
+
+
+def _wt(c):
+    import wt100
+    r, n = wt100.rank(c["n"])
+    return [n or "", r or ""]
 
 
 def write_history():
@@ -261,13 +267,16 @@ def write_history():
                             c.get("p10", ""), c.get("ptot", ""),
                             round(c["p10"] / c["ptot"] * 100, 1) if c.get("ptot") else "",
                             rate, c.get("pset") or "",
-                            f"https://snkrdunk.com/en/trading-cards/{c['id']}", c.get("cru") or ""])
+                            f"https://snkrdunk.com/en/trading-cards/{c['id']}", c.get("cru") or "",
+                            *_wt(c)])
                 n += 1
     print(f"history.csv: {n} dòng")
 
 
 def build_site(cards, rate, now, save):
     attach_psa(cards)
+    import wt100
+    wt100.attach(cards)
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 

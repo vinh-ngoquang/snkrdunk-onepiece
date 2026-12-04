@@ -76,3 +76,11 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 | Hancock OP14-112 / Crocodile Top Prize CS26-27 | trước trống do ảnh SOLD OUT; nay ghép bản CS26-27 đã bóc | quy tắc trong cardrush.py |
 | Ace OP13-119 Red Comic Parallel | trước ghép nhầm bản Manga thường; nay レッドパラレル | quy tắc trong cardrush.py |
 | Mihawk / Benn Beckman / Luffy / Nami / Robin ":Opened" | trước ghép nhầm bản 未開封; nay chỉ lấy bản đã bóc hoặc để trống | quy tắc trong cardrush.py |
+
+## 4. Hạng nhân vật yêu thích (WT100)
+
+- Nguồn: bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2, kết quả công bố 23/08/2026 (1,567 nhân vật). Danh sách 100 hạng và cách nhận tên nằm trong `scripts/wt100.py`.
+- Chỉ đọc phần tên nhân vật của thẻ (trước độ hiếm, mã thẻ, dấu ":" hoặc "("), không đọc tên sự kiện. Thẻ nhiều nhân vật (vd "Ace & Sabo & Luffy") lấy hạng cao nhất.
+- Tên viết khác: Jimbei/Jimbe = Jinbe, Brooke = Brook, Ms. Wednesday = Vivi, Ms. All Sunday = Robin, Sogeking = Usopp, Eneru = Enel, King = Alber, Coby = Koby, Luffy Taro = Luffy. O-Nami không tính là Nami.
+- Dash: nhãn "♥ #hạng" trên ảnh, ô lọc "Nhân vật" (Top 10/30/100), sắp xếp "Hạng yêu thích nhân vật". history.csv có thêm 2 cột "Nhân vật (WT100)", "Hạng yêu thích (WT100)".
+- Khi có bình chọn mới, chỉ cần sửa danh sách trong `scripts/wt100.py`.
