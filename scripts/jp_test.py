@@ -15,13 +15,23 @@ COND = {"trading_card_single_nearly_unused": "A", "trading_card_single_psa10": "
 
 
 def chips(html):
-    m = re.search(r'"chips":(\[.*?\])\s*,\s*"', html)
-    if not m:
+    i = html.find('"chips":[')
+    if i < 0:
         return None
+    i += len('"chips":')
+    depth, j = 0, i
+    for j in range(i, len(html)):          # tìm dấu ] đóng mảng (đếm ngoặc)
+        ch = html[j]
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                break
     try:
-        arr = json.loads(m.group(1))
-    except ValueError:
-        return "parse-error"
+        arr = json.loads(html[i:j + 1])
+    except ValueError as e:
+        return f"parse-error {e} {html[i:i+120]!r}"
     return {COND[c["conditionCode"]]: (c.get("usedMinPrice"), c.get("listingCount", 0))
             for c in arr if c.get("conditionCode") in COND}
 
