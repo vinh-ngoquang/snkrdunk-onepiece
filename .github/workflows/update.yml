@@ -2,9 +2,11 @@ name: Cập nhật giá SNKRDUNK
 
 on:
   schedule:
-    # GitHub hay bỏ/trễ lịch đặt đúng đầu giờ (giờ cao điểm), nên tránh phút :00
-    - cron: "37 23 * * *"  # 06:37 giờ Việt Nam, có số mới khoảng 07:10 (giá Cardrush, SNKR A, SNKR PSA10)
-    - cron: "23 1 * * *"   # 08:23 giờ Việt Nam: chạy dự phòng, chỉ khi sáng nay chưa có dữ liệu mới
+    # Lịch của GitHub hay trễ hoặc bị bỏ, nên còn một tác vụ hẹn giờ của Claude lúc 06:41
+    # tự bấm chạy nếu tới giờ đó GitHub chưa chạy. Mọi lần chạy theo lịch đều tự bỏ qua
+    # nếu từ 06:00 sáng nay (giờ Việt Nam) đã có dữ liệu mới.
+    - cron: "37 23 * * *"  # 06:37 giờ Việt Nam
+    - cron: "23 1 * * *"   # 08:23 giờ Việt Nam, dự phòng
   workflow_dispatch:          # cho phép bấm chạy tay
     inputs:
       rebuild_only:
@@ -30,14 +32,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Kiểm tra lần chạy dự phòng
+      - name: Kiểm tra hôm nay đã có dữ liệu chưa
         id: chk
         run: |
           skip=false
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "23 1 * * *" ]; then
-            last=$(git log -1 --format=%ct --author=github-actions -- data/ || echo 0)
-            if [ -n "$last" ] && [ $(( $(date +%s) - last )) -lt 10800 ]; then
-              echo "Sáng nay đã có dữ liệu mới, bỏ qua lần chạy dự phòng"; skip=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            git fetch -q --depth=50 origin main
+            since=$(TZ=Asia/Ho_Chi_Minh date -d "today 06:00" +%s)
+            last=$(git log -1 --format=%ct --author=github-actions origin/main -- data/ || true)
+            if [ -n "$last" ] && [ "$last" -ge "$since" ]; then
+              echo "Từ 06:00 sáng nay đã có dữ liệu mới, bỏ qua lần chạy theo lịch"; skip=true
             fi
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
