@@ -215,6 +215,12 @@ def main():
     except Exception as e:  # noqa: BLE001 – Cardrush lỗi thì vẫn đăng trang với giá SNKRDUNK
         print(f"Cardrush lỗi, bỏ qua: {e}", file=sys.stderr)
 
+    try:
+        import snkr_trades
+        snkr_trades.attach(cards)
+    except Exception as e:  # noqa: BLE001 – lỗi lịch sử giao dịch thì vẫn đăng trang
+        print(f"Lịch sử giao dịch lỗi, bỏ qua: {e}", file=sys.stderr)
+
     build_site(cards, usd_jpy(), datetime.now(VN), save=True)
 
 
@@ -236,13 +242,18 @@ def attach_psa(cards):
 HIST_COLS = ["Ngày", "SNKRDUNK ID", "Nhóm", "Mã thẻ", "Tên thẻ", "Bộ phát hành",
              "SNKR A (¥)", "SNKR A số tin", "SNKR PSA10 (¥)", "SNKR PSA10 số tin",
              "Cardrush A (¥)", "Cardrush A tồn kho", "PSA10 Pop", "PSA tổng Pop", "Tỷ lệ PSA10 (%)",
-             "USD/JPY", "PSA bộ · loại", "Link SNKRDUNK", "Link Cardrush", "Nhân vật (WT100)", "Hạng yêu thích (WT100)"]
+             "USD/JPY", "PSA bộ · loại", "Link SNKRDUNK", "Link Cardrush", "Nhân vật (WT100)", "Hạng yêu thích (WT100)",
+             "Giao dịch 7 ngày", "Giao dịch 7 ngày trước đó"]
 
 
 def _wt(c):
     import wt100
     r, n = wt100.rank(c["n"])
     return [n or "", r or ""]
+
+
+def _tc(n, partial):
+    return "" if n is None else (f">={n}" if partial else n)
 
 
 def write_history():
@@ -268,7 +279,8 @@ def write_history():
                             round(c["p10"] / c["ptot"] * 100, 1) if c.get("ptot") else "",
                             rate, c.get("pset") or "",
                             f"https://snkrdunk.com/en/trading-cards/{c['id']}", c.get("cru") or "",
-                            *_wt(c)])
+                            *_wt(c),
+                            _tc(c.get("t7"), c.get("t7m")), _tc(c.get("t7p"), c.get("t7pm"))])
                 n += 1
     print(f"history.csv: {n} dòng")
 

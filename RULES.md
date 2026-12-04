@@ -84,3 +84,12 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 - Tên viết khác: Jimbei/Jimbe = Jinbe, Brooke = Brook, Ms. Wednesday = Vivi, Ms. All Sunday = Robin, Sogeking = Usopp, Eneru = Enel, King = Alber, Coby = Koby, Luffy Taro = Luffy. O-Nami không tính là Nami.
 - Dash: nhãn "♥ #hạng" trên ảnh, ô lọc "Nhân vật" (Top 10/30/100), sắp xếp "Hạng yêu thích nhân vật". history.csv có thêm 2 cột "Nhân vật (WT100)", "Hạng yêu thích (WT100)".
 - Khi có bình chọn mới, chỉ cần sửa danh sách trong `scripts/wt100.py`.
+
+## 5. Số giao dịch đã bán (SNKRDUNK bản Nhật)
+
+- `scripts/snkr_trades.py`, chạy trong lần cập nhật hằng ngày (sau Cardrush).
+- Trang thẻ bản Nhật `https://snkrdunk.com/apparels/{id}` (cùng mã với bản Anh) chứa `productCatalogId`, là mã dùng cho lịch sử giao dịch. Mã này được lưu ở `data/jp_catalog.json`, mỗi thẻ chỉ tải trang một lần.
+- `/v3/products/{catalogId}/trading-history` luôn trả **20 giao dịch gần nhất** (không phân trang, không lọc theo thời gian được). Mỗi ngày gộp giao dịch mới vào `data/trades.json` (giữ 30 ngày), nên sau 14 ngày chạy liên tục số đếm đủ cho mọi thẻ bán dưới 20 giao dịch/ngày.
+- Đếm mọi hạng (A, B, PSA10, PSA9...). Dash hiện "Đã bán 7 ngày" (7 ngày gần nhất), "tuần trước" (7 ngày trước đó) và ▲/▼ chênh lệch. Dấu "≥" = chưa đủ dữ liệu (thẻ bán nhiều hơn 20 giao dịch trong khoảng đó và chưa có đủ ngày tích luỹ), con số là ít nhất.
+- history.csv thêm 2 cột "Giao dịch 7 ngày", "Giao dịch 7 ngày trước đó".
+- Gọi từ GitHub Actions (máy chủ Mỹ) vẫn được, 3 luồng, nghỉ 0.4 giây mỗi lượt.
