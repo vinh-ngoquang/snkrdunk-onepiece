@@ -2,7 +2,9 @@ name: Cập nhật giá SNKRDUNK
 
 on:
   schedule:
-    - cron: "0 0 * * *"   # 07:00 giờ Việt Nam mỗi ngày (giá Cardrush, SNKR A, SNKR PSA10)
+    # GitHub hay bỏ/trễ lịch đặt đúng đầu giờ (giờ cao điểm), nên tránh phút :00
+    - cron: "37 23 * * *"  # 06:37 giờ Việt Nam, có số mới khoảng 07:10 (giá Cardrush, SNKR A, SNKR PSA10)
+    - cron: "23 1 * * *"   # 08:23 giờ Việt Nam: chạy dự phòng, chỉ khi sáng nay chưa có dữ liệu mới
   workflow_dispatch:          # cho phép bấm chạy tay
     inputs:
       rebuild_only:
@@ -23,22 +25,40 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      skip: ${{ steps.chk.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Kiểm tra lần chạy dự phòng
+        id: chk
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "23 1 * * *" ]; then
+            last=$(git log -1 --format=%ct --author=github-actions -- data/ || echo 0)
+            if [ -n "$last" ] && [ $(( $(date +%s) - last )) -lt 10800 ]; then
+              echo "Sáng nay đã có dữ liệu mới, bỏ qua lần chạy dự phòng"; skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v5
+        if: steps.chk.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       - name: Cài thư viện
+        if: steps.chk.outputs.skip != 'true'
         run: pip install requests pillow
 
       - name: Lấy giá và dựng trang
+        if: steps.chk.outputs.skip != 'true'
         run: python scripts/scrape.py
         env:
           REBUILD_ONLY: ${{ inputs.rebuild_only && '1' || '0' }}
 
       - name: Lưu snapshot dữ liệu vào repo
+        if: steps.chk.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,11 +68,13 @@ jobs:
           git push || echo "Không đẩy được snapshot, vẫn tiếp tục đăng trang"
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.chk.outputs.skip != 'true'
         with:
           path: site
 
   deploy:
     needs: build
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
