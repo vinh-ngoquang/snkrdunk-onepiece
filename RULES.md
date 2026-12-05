@@ -58,7 +58,8 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
    - Sikyo/Saikyo JUMP ↔ Saikyo Jump. V JUMP ↔ V Jump. Hai tạp chí này không được ghép lẫn nhau.
 5. **1st / 2nd / 3rd Anniversary Set:** PSA tách cùng một thẻ thành 2 trang theo năm in, nên cộng cả hai.
 6. **Tên viết khác:** Eneru = Enel, Eustace = Eustass, Trafalger = Trafalgar, Onami = O-Nami, **Calgara = Kalgara**, Kouzuki = Kozuki.
-7. Không chắc thì để trống. Không gán Pop của một thẻ khác chỉ vì trùng phần số (ví dụ OP05-119 và OP09-119).
+7. **Event Manga** (nhóm thẻ Event tranh manga, tên SNKRDUNK là "R-P [mã]"): khớp số thẻ + tên thẻ Event + loại art **"Alternate Art"** (hoặc "Manga Alternate Art" nếu PSA ghi vậy) trong đúng bộ Booster của mã (OP14-118 ↔ bộ OP14, số 118, ví dụ nhãn PSA "YOU'LL FRIGHTEN ME... ALTERNATE ART"). Thẻ Premium Booster "The Best vol.2" (OP09-020/057/078/096) ↔ bộ PRB02. Tên Event trên PSA có thể dịch khác SNKRDUNK (vd "I'm scared..." ↔ "You'll Frighten Me..."), nên dựa vào số thẻ + bộ + loại art, rồi đối chiếu tên. Một số thẻ thường (không Parallel) cùng số không có chữ Alternate Art — không được lấy.
+8. Không chắc thì để trống. Không gán Pop của một thẻ khác chỉ vì trùng phần số (ví dụ OP05-119 và OP09-119).
 
 ## 3. Các trường hợp đã sửa tay
 
