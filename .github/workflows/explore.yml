@@ -1,4 +1,6 @@
 name: Thử tìm thẻ (không đụng trang)
+permissions:
+  contents: write
 on:
   workflow_dispatch:
 jobs:
@@ -11,5 +13,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install requests pillow
       - run: python scripts/explore.py
-      - uses: actions/upload-artifact@v4
-        with: {name: out, path: out}
+      - name: Đẩy kết quả lên nhánh tạm
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan explore-out && git rm -rqf . && cp sheets/* . && git add *.jpg index.tsv && git commit -qm out && git push -qf origin explore-out

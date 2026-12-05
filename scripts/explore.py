@@ -23,3 +23,28 @@ for v in cand[:60]:
     try:
         r=S.session.get(v["img"].split("?")[0]+"?size=m",timeout=30); open(f"out/{v['id']}.webp","wb").write(r.content)
     except Exception as e: print("img lỗi",v["id"],e)
+from PIL import Image, ImageDraw
+import io
+def setkey(n):
+    s=S.set_name(n); return re.sub(r'"[^"]*"','',s).strip() or s
+groups=collections.defaultdict(list)
+for v in cand: groups[setkey(v["n"])+" | "+(re.search(r'"([^"]*)"',v["n"]) or [None,""])[1]].append(v)
+os.makedirs("sheets",exist_ok=True)
+idx=[]
+k=0
+allv=[]
+for g,vs in sorted(groups.items()): allv+= [(g,v) for v in vs]
+W,Hh,cols=110,170,10
+for start in range(0,len(allv),50):
+    chunk=allv[start:start+50]; rows=(len(chunk)+cols-1)//cols
+    sheet=Image.new("RGB",(W*cols,Hh*rows),"white"); d=ImageDraw.Draw(sheet)
+    for i,(g,v) in enumerate(chunk):
+        x,y=(i%cols)*W,(i//cols)*Hh
+        try:
+            r=S.session.get(v["img"].split("?")[0]+"?size=s",timeout=30)
+            im=Image.open(io.BytesIO(r.content)).convert("RGB"); im.thumbnail((W-6,Hh-26)); sheet.paste(im,(x+3,y+2))
+        except Exception as e: pass
+        d.text((x+3,y+Hh-22),f"{start+i} {v['id']}",fill="black")
+        idx.append(f"{start+i}\t{v['id']}\t{v['min']}\t{v['n']}")
+    sheet.save(f"sheets/s{start//50:02d}.jpg",quality=80)
+open("sheets/index.tsv","w").write("\n".join(idx))
