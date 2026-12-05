@@ -135,6 +135,10 @@ def _narrow(sn, pool):
             pool = [it for it in pool if has(it, want)]
         return _strong(pool)
 
+    # Event Manga = thẻ Event bản Parallel tranh manga: (パラレル/漫画絵)【R/P】, không phải 漫画背景
+    if g == "Event Manga":
+        return _strong([it for it in pool if has(it, "漫画絵") and not has(it, "漫画背景") and "【R/P】" in it["name"]])
+
     # SPC = bản 【SP】 trên Cardrush (和柄, タロット柄, 白黒, 手配書, 金/銀背景, アニメ...)
     if g == "SPC":
         if re.search(r"Wanted", n, re.I):

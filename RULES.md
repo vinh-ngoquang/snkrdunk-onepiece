@@ -93,3 +93,12 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 - Đếm mọi hạng (A, B, PSA10, PSA9...). Dash hiện "Đã bán 7 ngày" (7 ngày gần nhất), "tuần trước" (7 ngày trước đó) và ▲/▼ chênh lệch. Dấu "≥" = chưa đủ dữ liệu (thẻ bán nhiều hơn 20 giao dịch trong khoảng đó và chưa có đủ ngày tích luỹ), con số là ít nhất.
 - history.csv thêm 2 cột "Giao dịch 7 ngày", "Giao dịch 7 ngày trước đó".
 - Gọi từ GitHub Actions (máy chủ Mỹ) vẫn được, 3 luồng, nghỉ 0.4 giây mỗi lượt.
+
+## 6. Nhóm Event Manga
+- Là thẻ loại Event bản Parallel vẽ tranh manga (Cardrush ghi `(パラレル/漫画絵)【R/P】`, ví dụ わらわ こわい… OP14-118, 雷龍 OP15-077). Khác nhóm Manga (漫画背景).
+- SNKRDUNK chỉ ghi "R-P [mã]" (Booster Pack…), không có chữ manga, nên không lọc theo tên được. Cách lọc (`event_manga_cards()` trong scrape.py), chạy mỗi ngày:
+  1. Tìm Cardrush từ khoá 漫画絵, giữ sản phẩm có 漫画絵 + 【R/P】 và không có 漫画背景 → danh sách mã.
+  2. Với mỗi mã, tìm SNKRDUNK sản phẩm bản Nhật có đúng `R-P [mã]` → nhóm "Event Manga" (ghi đè nhóm khác nếu trùng).
+- Ghép giá Cardrush: chỉ xét sản phẩm 漫画絵 + 【R/P】, không 漫画背景.
+- Lần đầu (05/12/2026): 18 thẻ, từ The Best vol.2 (OP09-020/057/078/096) và OP10 trở đi. Thêm vào dữ liệu ngày bằng workflow_dispatch `add_event_manga=true` (biến ADD_EVENT_MANGA=1), không tải lại thẻ cũ.
+

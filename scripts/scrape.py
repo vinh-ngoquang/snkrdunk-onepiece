@@ -136,7 +136,44 @@ def list_cards():
                 pid = m.group(1)
                 items.setdefault(pid, {"id": pid, "g": g, "n": name, "img": x.get("thumbnailUrl", "")})
         print(f"'{kw or '(tất cả)'}': +{len(items) - before} → {len(items)} thẻ")
+    try:
+        for c in event_manga_cards():
+            items.setdefault(c["id"], c)["g"] = EM
+    except Exception as e:  # noqa: BLE001 – lỗi thì vẫn chạy các nhóm khác
+        print(f"Event Manga lỗi, bỏ qua: {e}", file=sys.stderr)
     return list(items.values())
+
+
+EM = "Event Manga"
+
+
+def event_manga_cards():
+    """Thẻ Event tranh manga: SNKRDUNK chỉ ghi "R-P" nên không lọc được theo tên.
+    Lấy danh sách mã từ Cardrush (nhãn パラレル/漫画絵 và 【R/P】, không phải 漫画背景),
+    rồi tìm sản phẩm SNKRDUNK cùng mã có độ hiếm R-P. Xem RULES.md mục 6."""
+    import cardrush
+    codes = set()
+    for it in cardrush.search("漫画絵"):
+        n = it["name"]
+        if "漫画絵" in n and "漫画背景" not in n and "【R/P】" in n:
+            m = re.search(r"[{｛]([A-Z]{1,4}\d{0,2}-\d{3})", n)
+            if m:
+                codes.add(m.group(1))
+    out = {}
+    for code in sorted(codes):
+        for x in crawl(code, max_pages=3):
+            if x.get("productTypeGB") != "tradingCardSingle":
+                continue
+            if (x.get("supershipLog") or {}).get("brandId") != "onepiece":
+                continue
+            name = x["name"]
+            if NON_JP.search(name) or not re.search(rf"\sR-P \[{re.escape(code)}\]", name):
+                continue
+            m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
+            if m:
+                out.setdefault(m.group(1), {"id": m.group(1), "g": EM, "n": name, "img": x.get("thumbnailUrl", "")})
+    print(f"Event Manga: {len(codes)} mã trên Cardrush -> {len(out)} thẻ SNKRDUNK")
+    return list(out.values())
 
 
 def lowest(pid, cond):
@@ -200,6 +237,28 @@ def main():
         snap = json.loads(latest.read_text(encoding="utf-8"))
         build_site(snap["cards"], snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=False)
         print(f"Dựng lại trang từ {latest.name}")
+        return
+    if os.environ.get("ADD_EVENT_MANGA") == "1":
+        # Chỉ thêm thẻ Event Manga mới vào bản dữ liệu mới nhất, không tải lại các thẻ cũ
+        latest = sorted(DATA.glob("20*.json"))[-1]
+        snap = json.loads(latest.read_text(encoding="utf-8"))
+        old = snap["cards"]
+        have = {str(c["id"]) for c in old}
+        em = event_manga_cards()
+        ids = {c["id"] for c in em}
+        new = [c for c in em if c["id"] not in have]
+        for c in old:
+            if str(c["id"]) in ids:
+                c["g"] = EM
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            new = list(ex.map(add_prices, new))
+        remove_us_surcharge(new)
+        import cardrush, snkr_trades
+        cardrush.attach(new)
+        snkr_trades.attach(new)
+        cards = sorted(old + new, key=lambda c: int(c["id"]))
+        build_site(cards, snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=True)
+        print(f"Đã thêm {len(new)} thẻ Event Manga vào {latest.name}")
         return
     cards = list_cards()
     if len(cards) < 50:

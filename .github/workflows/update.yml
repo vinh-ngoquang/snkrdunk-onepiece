@@ -13,6 +13,10 @@ on:
         description: "Chỉ dựng lại trang từ dữ liệu đã lưu (không lấy giá mới)"
         type: boolean
         default: false
+      add_event_manga:
+        description: "Chỉ thêm thẻ Event Manga mới vào dữ liệu hôm nay (không tải lại thẻ cũ)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -60,6 +64,7 @@ jobs:
         run: python scripts/scrape.py
         env:
           REBUILD_ONLY: ${{ inputs.rebuild_only && '1' || '0' }}
+          ADD_EVENT_MANGA: ${{ inputs.add_event_manga && '1' || '0' }}
 
       - name: Lưu snapshot dữ liệu vào repo
         if: steps.chk.outputs.skip != 'true'
