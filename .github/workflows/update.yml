@@ -36,6 +36,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Lần chạy phải xếp hàng chờ lần khác sẽ checkout bản cũ lúc bấm chạy -> luôn lấy bản main mới nhất,
+      # nếu không lần "dựng lại trang" chạy sau có thể ghi đè trang bằng dữ liệu ngày hôm trước (06/12/2026).
+      - name: Lấy bản mới nhất của main
+        run: git fetch -q origin main && git reset -q --hard origin/main
+
       - name: Kiểm tra hôm nay đã có dữ liệu chưa
         id: chk
         run: |
