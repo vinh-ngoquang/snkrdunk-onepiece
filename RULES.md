@@ -77,6 +77,7 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 | Hancock OP14-112 / Crocodile Top Prize CS26-27 | trước trống do ảnh SOLD OUT; nay ghép bản CS26-27 đã bóc | quy tắc trong cardrush.py |
 | Ace OP13-119 Red Comic Parallel | trước ghép nhầm bản Manga thường; nay レッドパラレル | quy tắc trong cardrush.py |
 | Mihawk / Benn Beckman / Luffy / Nami / Robin ":Opened" | trước ghép nhầm bản 未開封; nay chỉ lấy bản đã bóc hoặc để trống | quy tắc trong cardrush.py |
+| Event Manga (17 thẻ, 06/12/2026) | ghép PSA loại Alternate Art cùng số trong bộ Booster/PRB02. Tên PSA khác: OP12-037 Asura ↔ "Demon Aura Nine-Sword Style Asura Blades Drawn Dead Man's Game", OP15-077 Jamboule ↔ "Lightning Dragon", OP11-080 Gear 2 ↔ "Gear Two", OP09-078 ↔ "Gum-Gum Giant", OP09-096 ↔ "My ERA...Begins!!". OP18-096 "I'll Make the Call": PSA chưa có dòng Alternate Art, để trống | psa_pop.json |
 
 ## 4. Hạng nhân vật yêu thích (WT100)
 
