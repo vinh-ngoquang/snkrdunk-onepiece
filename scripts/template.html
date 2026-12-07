@@ -424,8 +424,8 @@ function drawCol(){
  var S={val:function(g){return g.v==null?-1:g.v},pl:function(g){return g.pl==null?-1e15:g.pl},plp:function(g){return g.pl==null||!g.cc?-1e15:g.pl/g.cc},new:function(g){return g.t},chg:function(g){return g.each!=null&&g.p0?(g.each-g.p0)/g.p0:-1e15}}[sortK];
  shown.sort(function(a,b){var p=S(a),q=S(b);return p<q?1:p>q?-1:0});
  var pl=tvc-tc;
- var h='<div class="csum"><div><span>Giá trị hiện tại</span><b>'+yen(tv)+'</b><i class="vn">≈ '+vnd(tv*VND)+'</i><em class="'+(Math.round(ch1-ch0)>=0?'up':'dn')+'">'+(ch0?sign(Math.round(ch1-ch0))+' từ lúc thêm':'&nbsp;')+'</em></div>'+
-  '<div><span>Tổng vốn đã mua</span><b>'+(tc?yen(tc):'–')+'</b>'+(tc?'<i class="vn">≈ '+vnd(tc*VND)+'</i>':'')+'<em style="color:var(--faint)">'+(tc?'thẻ có nhập giá mua':'chưa nhập giá mua')+'</em></div>'+
+ var h='<div class="csum"><div><span>Giá trị hiện tại</span><b>'+yen(tv)+'</b><i class="vn">≈ '+vnd(tv*VND)+'</i></div>'+
+  '<div><span>Tổng vốn đã mua</span><b>'+(tc?yen(tc):'–')+'</b>'+(tc?'<i class="vn">≈ '+vnd(tc*VND)+'</i>':'')+''+(tc?'':'<em style="color:var(--faint)">chưa nhập giá mua</em>')+'</div>'+
   '<div><span>Lãi / lỗ</span><b class="'+(pl>=0?'up':'dn')+'">'+(tc?sign(pl):'–')+'</b>'+(tc?'<i class="vn">≈ '+(pl>=0?'+':'−')+vnd(Math.abs(pl)*VND)+'</i>':'')+'<em class="'+(pl>=0?'up':'dn')+'">'+(tc?pct(pl/tc*100):'&nbsp;')+'</em></div>'+
   '<div><span>Số thẻ</span><b>'+nq.toLocaleString('en-US')+'</b><em style="color:var(--faint)">'+G.length+' mẫu thẻ'+(np?' · '+np+' lần mua chưa có giá':'')+'</em></div></div>';
  h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
