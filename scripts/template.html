@@ -100,6 +100,7 @@ body.colmode .bar,body.colmode #g,body.colmode #more,body.colmode #qinfo{display
 .ci .rv b{font:700 16px var(--num)}
 .ci .rv small{font-size:12px;font-weight:600}
 .ci .eb{font:600 12px var(--ui);color:var(--mut);background:none;border:0;cursor:pointer;padding:2px 0;text-decoration:underline}
+.lots{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px}.lot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}.ch .eb{flex:none;white-space:nowrap}
 .cempty{text-align:center;color:var(--mut);padding:50px 16px;background:var(--sleeve);border:1px dashed var(--line);border-radius:14px}
 .cempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
 .cnote{font-size:12px;color:var(--faint);margin-top:12px}
@@ -406,7 +407,7 @@ document.getElementById('cform').addEventListener('submit',function(e){e.prevent
  else{var pr=price(r,kSel);C.push({u:uid(),id:cur.id,k:kSel,q:q,b:b,bv:bvn,cur:cu,d:d,t:new Date().toISOString().slice(0,10),p0:pr?Math.round(pr.v):null})}
  save();closeDlg();refresh()});
 document.getElementById('cdel').onclick=function(){if(!cur||!cur.entry)return;C=C.filter(function(e){return e.u!==cur.entry.u});save();closeDlg();refresh()};
-var colv=document.getElementById('colv'),sortK='val';
+var colv=document.getElementById('colv'),sortK='val',OPEN={};
 function sign(v){return (v>=0?'+':'−')+yen(Math.abs(v))}
 function pct(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%'}
 function drawCol(){
@@ -416,29 +417,36 @@ function drawCol(){
  var rows=C.map(function(e){var r=BY[e.id],pr=price(r,e.k);var v=pr?pr.v*e.q:null;return {e:e,r:r,pr:pr,v:v,cost:e.b!=null?costY(e)*e.q:null}});
  var tv=0,tc=0,tvc=0,np=0,nq=0,ch0=0,ch1=0;
  rows.forEach(function(x){nq+=x.e.q;if(x.v==null){np++;return}tv+=x.v;if(x.cost!=null){tc+=x.cost;tvc+=x.v}if(x.e.p0){ch0+=x.e.p0*x.e.q;ch1+=x.v}});
- var shown=rows.filter(function(x){return !T.length||(x.r&&hit(x.r,T))});
- var S={val:function(x){return x.v==null?-1:x.v},pl:function(x){return x.v!=null&&x.cost!=null?x.v-x.cost:-1e15},plp:function(x){return x.v!=null&&x.cost?(x.v-x.cost)/x.cost:-1e15},new:function(x){return (x.e.t||'')+x.e.u},chg:function(x){return x.v!=null&&x.e.p0?(x.v/x.e.q-x.e.p0)/x.e.p0:-1e15}}[sortK];
+ var GM={},G=[];rows.forEach(function(x){var key=x.e.id+'|'+x.e.k,g=GM[key];if(!g){g=GM[key]={key:key,id:x.e.id,k:x.e.k,r:x.r,pr:x.pr,lots:[],q:0,qc:0,cc:0,p0s:0,p0q:0,t:''};G.push(g)}
+  g.lots.push(x.e);g.q+=x.e.q;if(x.cost!=null){g.qc+=x.e.q;g.cc+=x.cost}if(x.e.p0){g.p0s+=x.e.p0*x.e.q;g.p0q+=x.e.q}var tt=(x.e.t||'')+x.e.u;if(tt>g.t)g.t=tt});
+ G.forEach(function(g){var each=g.pr?g.pr.v:null;g.each=each;g.v=each!=null?each*g.q:null;g.pl=(each!=null&&g.qc)?each*g.qc-g.cc:null;g.avg=g.qc?g.cc/g.qc:null;g.p0=g.p0q?g.p0s/g.p0q:null});
+ var shown=G.filter(function(g){return !T.length||(g.r&&hit(g.r,T))});
+ var S={val:function(g){return g.v==null?-1:g.v},pl:function(g){return g.pl==null?-1e15:g.pl},plp:function(g){return g.pl==null||!g.cc?-1e15:g.pl/g.cc},new:function(g){return g.t},chg:function(g){return g.each!=null&&g.p0?(g.each-g.p0)/g.p0:-1e15}}[sortK];
  shown.sort(function(a,b){var p=S(a),q=S(b);return p<q?1:p>q?-1:0});
  var pl=tvc-tc;
  var h='<div class="csum"><div><span>Giá trị hiện tại</span><b>'+yen(tv)+'</b><i class="vn">≈ '+vnd(tv*VND)+'</i><em class="'+(Math.round(ch1-ch0)>=0?'up':'dn')+'">'+(ch0?sign(Math.round(ch1-ch0))+' từ lúc thêm':'&nbsp;')+'</em></div>'+
   '<div><span>Tổng vốn đã mua</span><b>'+(tc?yen(tc):'–')+'</b>'+(tc?'<i class="vn">≈ '+vnd(tc*VND)+'</i>':'')+'<em style="color:var(--faint)">'+(tc?'thẻ có nhập giá mua':'chưa nhập giá mua')+'</em></div>'+
   '<div><span>Lãi / lỗ</span><b class="'+(pl>=0?'up':'dn')+'">'+(tc?sign(pl):'–')+'</b>'+(tc?'<i class="vn">≈ '+(pl>=0?'+':'−')+vnd(Math.abs(pl)*VND)+'</i>':'')+'<em class="'+(pl>=0?'up':'dn')+'">'+(tc?pct(pl/tc*100):'&nbsp;')+'</em></div>'+
-  '<div><span>Số thẻ</span><b>'+nq.toLocaleString('en-US')+'</b><em style="color:var(--faint)">'+(np?np+' dòng chưa có giá':C.length+' dòng')+'</em></div></div>';
+  '<div><span>Số thẻ</span><b>'+nq.toLocaleString('en-US')+'</b><em style="color:var(--faint)">'+G.length+' mẫu thẻ'+(np?' · '+np+' lần mua chưa có giá':'')+'</em></div></div>';
  h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
- else h+='<div class="clist">'+shown.map(function(x){var r=x.r,e=x.e,each=x.pr?x.pr.v:null;
+ else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0];
   var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=s" alt="">':'<span class="ni"></span>';
-  var t1='<div class="t1">'+(r&&r.cd?'<span class="code">'+esc(r.cd)+'</span>':'')+'<span class="ttl">'+esc(r?r.t:'Thẻ '+e.id+' (không còn trên trang)')+'</span></div>';
-  var line2='<span class="gd '+e.k+'">'+(e.k==='P10'?'PSA 10':'Raw A')+'</span> × '+e.q+(each!=null?' · '+yen(each)+' ('+x.pr.src+')':' · chưa có giá')+(e.b!=null?' · mua '+yen(costY(e)):'')+(e.d?' · '+e.d.split('-').reverse().join('/'):'');
-  var ch=(each!=null&&e.p0)?(each-e.p0)/e.p0*100:null;
-  var rv='<div class="rv"><b>'+(x.v!=null?yen(x.v):'–')+'</b>'+(x.v!=null&&x.cost!=null?'<small class="'+(x.v>=x.cost?'up':'dn')+'">'+sign(x.v-x.cost)+' ('+pct(x.cost?(x.v-x.cost)/x.cost*100:0)+')</small>':(ch!=null?'<small class="'+(ch>=0?'up':'dn')+'">'+pct(ch)+' từ lúc thêm</small>':''))+'</div>';
-  return '<div class="ci">'+img+'<div class="cm"><div class="ch">'+t1+'<button class="eb" type="button" data-ed="'+esc(e.u)+'">Sửa</button></div><div class="t2">'+line2+'</div>'+rv+'</div></div>'}).join('')+'</div>';
+  var t1='<div class="t1">'+(r&&r.cd?'<span class="code">'+esc(r.cd)+'</span>':'')+'<span class="ttl">'+esc(r?r.t:'Thẻ '+g.id+' (không còn trên trang)')+'</span></div>';
+  var line2='<span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span> × '+g.q+(each!=null?' · '+yen(each)+' ('+g.pr.src+')':' · chưa có giá')+(g.avg!=null?' · mua '+(multi?'TB ':'')+yen(g.avg):'')+(!multi&&e0.d?' · '+e0.d.split('-').reverse().join('/'):'');
+  var ch=(each!=null&&g.p0)?(each-g.p0)/g.p0*100:null;
+  var rv='<div class="rv"><b>'+(g.v!=null?yen(g.v):'–')+'</b>'+(g.pl!=null?'<small class="'+(g.pl>=0?'up':'dn')+'">'+sign(g.pl)+' ('+pct(g.pl/g.cc*100)+')</small>':(ch!=null?'<small class="'+(ch>=0?'up':'dn')+'">'+pct(ch)+' từ lúc thêm</small>':''))+'</div>';
+  var op=OPEN[g.key];
+  var btn=multi?'<button class="eb" type="button" data-gk="'+esc(g.key)+'" aria-expanded="'+(op?'true':'false')+'">'+g.lots.length+' lần mua '+(op?'▴':'▾')+'</button>':'<button class="eb" type="button" data-ed="'+esc(e0.u)+'">Sửa</button>';
+  var sub=multi&&op?'<div class="lots">'+g.lots.map(function(e){return '<div class="lot"><span>× '+e.q+(e.b!=null?' · mua '+yen(costY(e)):' · chưa nhập giá mua')+(e.d?' · '+e.d.split('-').reverse().join('/'):'')+'</span><button class="eb" type="button" data-ed="'+esc(e.u)+'">Sửa</button></div>'}).join('')+'</div>':'';
+  return '<div class="ci">'+img+'<div class="cm"><div class="ch">'+t1+btn+'</div><div class="t2">'+line2+'</div>'+rv+sub+'</div></div>'}).join('')+'</div>';
  h+='<p class="cnote">Giá Raw A lấy SNKR A, nếu không có thì lấy Cardrush A; PSA 10 lấy SNKR PSA10. Số ₫ quy đổi theo tỷ giá hôm nay (1¥ = '+VND.toLocaleString('vi-VN')+'₫); giá mua nhập bằng VNĐ được quy ra yên theo tỷ giá hôm nay. Dữ liệu bộ sưu tập chỉ lưu trên trình duyệt này: dùng “Xuất file” để sao lưu hoặc chuyển sang máy khác, rồi “Nhập file” ở máy đó.</p>';
  colv.innerHTML=h;
  var cs=document.getElementById('csort');cs.value=sortK;cs.onchange=function(){sortK=cs.value;drawCol()};
  document.getElementById('cexp').onclick=function(){var blob=new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),items:C},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bo-suu-tap-onepiece-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
  document.getElementById('cimpb').onclick=function(){document.getElementById('cimp').click()};
+ colv.querySelectorAll('[data-gk]').forEach(function(b){b.onclick=function(){OPEN[b.dataset.gk]=!OPEN[b.dataset.gk];drawCol()}});
  colv.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){var e=C.filter(function(x){return x.u===b.dataset.ed})[0];if(e)openDlg(e.id,e)}});
 }
 document.getElementById('cimp').addEventListener('change',function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);var it=Array.isArray(j)?j:j.items;if(!Array.isArray(it))throw 0;
