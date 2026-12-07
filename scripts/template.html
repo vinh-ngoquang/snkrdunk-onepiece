@@ -289,7 +289,7 @@ header{padding:12px 24px 0}
 <main><section id="colv" hidden></section><div class="grid" id="g"></div><button id="more" class="more">Xem thêm 200 thẻ</button></main>
 <dialog id="cdlg"><form method="dialog" id="cform" novalidate>
 <h2 id="cdt">Thêm vào bộ sưu tập</h2><div class="sub" id="cds"></div>
-<div><div style="font-size:12.5px;color:var(--mut);margin-bottom:5px">Loại thẻ</div><div class="seg" id="cgr"><button type="button" data-k="A" class="on">Raw (hạng A)</button><button type="button" data-k="P10">PSA 10</button></div></div>
+<div><div style="font-size:12.5px;color:var(--mut);margin-bottom:5px">Loại thẻ</div><div class="seg" id="cgr"><button type="button" data-k="A">Raw (hạng A)</button><button type="button" data-k="P10" class="on">PSA 10</button></div></div>
 <div class="row"><label>Số lượng<input id="cq" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Giá mua mỗi thẻ<span class="cur"><input id="cb" type="text" inputmode="numeric" autocomplete="off" placeholder="Không bắt buộc"><span class="cseg" id="ccur"><button type="button" data-c="JPY" class="on">¥</button><button type="button" data-c="VND">₫</button></span></span><small id="cconv"></small></label></div>
 <label>Ngày mua<input id="cdt2" type="date"></label>
 <div class="err" id="cerr"></div>
@@ -377,7 +377,7 @@ function mine(id){return C.filter(function(e){return e.id===String(id)})}
 window.addBtn=function(r){var m=mine(r.id);var q=m.reduce(function(a,e){return a+e.q},0);
  return '<button type="button" class="addc'+(q?' has':'')+'" data-add="'+esc(r.id)+'">'+(q?'✓ Có '+q+' thẻ trong bộ sưu tập · Thêm':'＋ Thêm vào bộ sưu tập')+'</button>'};
 document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b)openDlg(b.dataset.add,null)});
-var dlg=document.getElementById('cdlg'),cur=null,kSel='A',cSel='JPY';try{cSel=localStorage.getItem('op_cur')||'JPY'}catch(e){}
+var dlg=document.getElementById('cdlg'),cur=null,kSel='P10',cSel='JPY';try{cSel=localStorage.getItem('op_cur')||'JPY'}catch(e){}
 function vnd(v){return Math.round(v).toLocaleString('vi-VN')+'₫'}
 function num(t){var d=String(t).replace(/[^\d]/g,'');return d===''?null:+d}
 var cbI=document.getElementById('cb');
@@ -393,7 +393,7 @@ document.querySelectorAll('#cgr button').forEach(function(b){b.onclick=function(
 function openDlg(id,entry){var r=BY[String(id)];cur={id:String(id),entry:entry};
  document.getElementById('cdt').textContent=entry?'Sửa thẻ trong bộ sưu tập':'Thêm vào bộ sưu tập';
  document.getElementById('cds').textContent=r?((r.cd?r.cd+' · ':'')+r.t):('Mã SNKRDUNK '+id);
- setK(entry?entry.k:'A');document.getElementById('cq').value=entry?entry.q:1;var c0=entry&&entry.b!=null?(entry.cur||'JPY'):cSel;cbI.value='';setC(c0);cbI.value=entry&&entry.b!=null?String(c0==='VND'?entry.bv:entry.b):'';fmtIn();
+ setK(entry?entry.k:'P10');document.getElementById('cq').value=entry?entry.q:1;var c0=entry&&entry.b!=null?(entry.cur||'JPY'):cSel;cbI.value='';setC(c0);cbI.value=entry&&entry.b!=null?String(c0==='VND'?entry.bv:entry.b):'';fmtIn();
  document.getElementById('cdt2').value=entry&&entry.d?entry.d:'';document.getElementById('cdel').hidden=!entry;document.getElementById('cerr').textContent='';
  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
 function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
