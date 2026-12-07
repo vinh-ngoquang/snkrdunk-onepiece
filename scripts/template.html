@@ -104,13 +104,15 @@ body.colmode .bar,body.colmode #g,body.colmode #more,body.colmode #qinfo{display
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.nums div{background:var(--well);border-radius:8px;padding:6px 7px;min-width:0}.nums span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nums span i{font-style:normal;color:var(--cr)}.nums b{display:block;font:700 14px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nums div:last-child b{color:var(--ink)}
 .plr{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-variant-numeric:tabular-nums}.plr span{font-size:12px;color:var(--mut);flex:1}.plr b{font:700 14px var(--num)}.plr em{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--goodbg)}.plr.dn em{background:var(--pbg)}
 @media(min-width:900px){#colv .ci{grid-template-columns:64px minmax(0,1fr);padding:10px 16px;gap:16px;align-items:center}#colv .ci img,#colv .ci .ni{width:64px;height:89px;border-radius:6px}#colv .ch .ttl{font-size:15px}
-#colv .cm{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px 116px 116px 190px;column-gap:14px;align-items:center}
-#colv .ch{grid-column:1;grid-row:1}#colv .t2{grid-column:1;grid-row:2}
-#colv .nums{display:contents}#colv .cmp{display:none}#colv .nums div{grid-row:1/span 2;background:none;padding:0;text-align:right}#colv .nums div:nth-child(1){grid-column:2}#colv .nums div:nth-child(2){grid-column:3}#colv .nums div:nth-child(3){grid-column:4}#colv .nums div:nth-child(4){grid-column:5}#colv .nums b{font-size:14.5px}
-#colv .plr{grid-column:6;grid-row:1/span 2;margin:0;justify-content:flex-end}#colv .plr span{display:none}#colv .plr b{font-size:14.5px}
-#colv .lots{grid-column:1/-1}#colv .clist{gap:6px}}
+#colv .cm{display:grid;grid-template-columns:minmax(0,1fr) 220px 240px 200px 92px;column-gap:16px;align-items:center}
+#colv .ch{display:contents}#colv .t1{grid-column:1;grid-row:1}#colv .t2{grid-column:1;grid-row:2}#colv .ch .eb{grid-column:5;grid-row:1/span 2;justify-self:end}
+#colv .dk{display:contents}#colv .dk>div{grid-row:1/span 2;text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--mut);white-space:nowrap}#colv .pu{grid-column:2}#colv .tt{grid-column:3}#colv .dk b{font:700 15px var(--num);color:var(--ink)}#colv .dk i{font-style:normal;font-size:11px;color:var(--faint)}#colv .dk i.ar{margin:0 8px;font-size:13px}#colv .dk i.na{font-size:14px}
+#colv .cmp{display:none}
+#colv .plr{grid-column:4;grid-row:1/span 2;margin:0;justify-content:flex-end}#colv .plr span{display:none}#colv .plr b{font-size:15px}
+#colv .lots{grid-column:1/-1}#colv .clist{gap:6px}
+#colv .chead{display:grid;grid-template-columns:64px minmax(0,1fr) 220px 240px 200px 92px;column-gap:16px;padding:0 16px 6px;font-size:12px;color:var(--mut);font-weight:600}#colv .chead span:nth-child(n+3){text-align:right}}
 .cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px;font-variant-numeric:tabular-nums}.cmp th{font-weight:500;color:var(--mut);font-size:11.5px;text-align:right;padding:0 0 3px}.cmp th:first-child{text-align:left}.cmp th i,.cmp td i,.nums span i{font-style:normal;color:var(--faint);font-size:10.5px}.cmp td{padding:6px 0;text-align:right;border-top:1px solid var(--line)}.cmp td:first-child{text-align:left;color:var(--mut);font-size:12.5px}.cmp td.ar{color:var(--faint);text-align:center;width:22px}.cmp b{font:700 14px var(--num)}
-.nums{display:none}
+.dk,.chead{display:none}
 .lots{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px}.lot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}.ch .eb{flex:none;white-space:nowrap}
 .cempty{text-align:center;color:var(--mut);padding:50px 16px;background:var(--sleeve);border:1px dashed var(--line);border-radius:14px}
 .cempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
@@ -442,15 +444,15 @@ function drawCol(){
  h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
- else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0];
+ else h+='<div class="chead"><span></span><span>Thẻ</span><span>Giá TB · mua → nay</span><span>Tổng · mua → nay</span><span>Lãi / lỗ</span><span></span></div><div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0];
   var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="">':'<span class="ni"></span>';
   var t1='<div class="t1">'+(r&&r.cd?'<span class="code">'+esc(r.cd)+'</span>':'')+'<span class="ttl">'+esc(r?r.t:'Thẻ '+g.id+' (không còn trên trang)')+'</span></div>';
   var line2='<span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span><span class="qq">× '+g.q+'</span>'+(!multi&&e0.d?'<span class="dt">'+e0.d.split('-').reverse().join('/')+'</span>':'');
   function ky(v){return v>=1e6?'¥'+(v/1e6).toFixed(v>=1e7?1:2)+'M':yen(v)}
   var bu1=g.avg!=null?ky(g.avg):'–',nw1=each!=null?ky(each):'–',buT=g.qc?ky(g.cc):'–',nwT=g.v!=null?ky(g.v):'–',tbm=multi&&g.avg!=null?' <i>TB</i>':'';
-  var nums='<div class="nums"><div><span>Mua 1 thẻ'+tbm+'</span><b>'+bu1+'</b></div><div><span>Nay 1 thẻ'+(g.pr&&g.pr.src==='Cardrush A'?' <i title="SNKR không có tin bán, lấy giá Cardrush A">· CR</i>':'')+'</span><b>'+nw1+'</b></div><div><span>Tổng mua</span><b>'+buT+'</b></div><div><span>Tổng nay</span><b>'+nwT+'</b></div></div>'+
+  var nums='<div class="dk"><div class="pu">'+bu1+'<i class="ar">→</i><b>'+nw1+'</b>'+(g.pr&&g.pr.src==='Cardrush A'?' <i title="SNKR không có tin bán, lấy giá Cardrush A">CR</i>':'')+'</div><div class="tt">'+(g.q>1?buT+'<i class="ar">→</i><b>'+nwT+'</b>':'<i class="na">–</i>')+'</div></div>'+
    '<table class="cmp"><tr><th></th><th>Lúc mua</th><th></th><th>Bây giờ'+(g.pr&&g.pr.src==='Cardrush A'?' <i>(CR)</i>':'')+'</th></tr>'+
-   (g.q===1?'<tr><td>Giá</td><td><b>'+bu1+'</b></td><td class="ar">→</td><td><b>'+nw1+'</b></td></tr>':'<tr><td>1 thẻ'+tbm+'</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
+   (g.q===1?'<tr><td>Giá TB</td><td><b>'+bu1+'</b></td><td class="ar">→</td><td><b>'+nw1+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
   var ch=(each!=null&&g.p0)?(each-g.p0)/g.p0*100:null;
   var rv=g.pl!=null?'<div class="plr '+(g.pl>=0?'up':'dn')+'"><span>Lãi / lỗ</span><b>'+sign(g.pl)+'</b><em>'+pct(g.pl/g.cc*100)+'</em></div>':'';
   var op=OPEN[g.key];
