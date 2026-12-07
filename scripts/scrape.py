@@ -230,6 +230,21 @@ def usd_jpy():
     return FALLBACK_RATE
 
 
+def jpy_vnd():
+    """Số đồng cho 1 yên, dùng cho ô nhập giá mua bằng VNĐ trong tab Bộ sưu tập."""
+    for url, pick in [
+        ("https://open.er-api.com/v6/latest/JPY", lambda j: j["rates"]["VND"]),
+        ("https://api.frankfurter.app/latest?from=JPY&to=VND", lambda j: j["rates"]["VND"]),
+    ]:
+        try:
+            v = float(pick(requests.get(url, timeout=20).json()))
+            if 50 < v < 500:
+                return round(v, 2)
+        except Exception as e:  # noqa: BLE001
+            print(f"  tỷ giá JPY/VND lỗi {url}: {e}", file=sys.stderr)
+    return 170.0
+
+
 def main():
     if os.environ.get("REBUILD_ONLY") == "1":
         # Chỉ dựng lại trang từ bản dữ liệu mới nhất, không gọi SNKRDUNK
@@ -356,6 +371,7 @@ def build_site(cards, rate, now, save):
     html = (html.replace("__DATA__", data_js)
                 .replace("__RATE_TXT__", f"{rate:,.2f}".replace(",", " ").replace(".", ","))
                 .replace("__RATE__", str(rate))
+                .replace("__VND__", str(jpy_vnd()))
                 .replace("__UPDATED_DATE__", now.strftime("%d/%m/%Y"))
                 .replace("__UPDATED__", now.strftime("%H:%M %d/%m/%Y"))
                 .replace("__BUILD__", str(int(time.time()))))
