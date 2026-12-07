@@ -103,7 +103,7 @@ body.colmode .bar,body.colmode #g,body.colmode #more,body.colmode #qinfo{display
 .ci .t2{display:flex;align-items:center;gap:8px;margin-top:4px}.ci .qq{font-weight:700;color:var(--ink);font-size:13px}.ci .dt{font-size:12px;color:var(--faint)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.nums div{background:var(--well);border-radius:8px;padding:6px 7px;min-width:0}.nums span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nums span i{font-style:normal;color:var(--cr)}.nums b{display:block;font:700 14px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nums div:last-child b{color:var(--ink)}
 .plr{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-variant-numeric:tabular-nums}.plr span{font-size:12px;color:var(--mut);flex:1}.plr b{font:700 14px var(--num)}.plr em{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--goodbg)}.plr.dn em{background:var(--pbg)}
-@media(min-width:900px){#colv .ci{grid-template-columns:40px minmax(0,1fr);padding:8px 14px;gap:14px;align-items:center}#colv .ci img,#colv .ci .ni{width:40px;height:56px}
+@media(min-width:900px){#colv .ci{grid-template-columns:64px minmax(0,1fr);padding:10px 16px;gap:16px;align-items:center}#colv .ci img,#colv .ci .ni{width:64px;height:89px;border-radius:6px}#colv .ch .ttl{font-size:15px}
 #colv .cm{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px 124px 200px;column-gap:14px;align-items:center}
 #colv .ch{grid-column:1;grid-row:1}#colv .t2{grid-column:1;grid-row:2}
 #colv .nums{display:contents}#colv .nums div{grid-row:1/span 2;background:none;padding:0;text-align:right}#colv .nums div:nth-child(1){grid-column:2}#colv .nums div:nth-child(2){grid-column:3}#colv .nums div:nth-child(3){grid-column:4}#colv .nums b{font-size:14.5px}
@@ -441,7 +441,7 @@ function drawCol(){
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
  else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0];
-  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=s" alt="">':'<span class="ni"></span>';
+  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="">':'<span class="ni"></span>';
   var t1='<div class="t1">'+(r&&r.cd?'<span class="code">'+esc(r.cd)+'</span>':'')+'<span class="ttl">'+esc(r?r.t:'Thẻ '+g.id+' (không còn trên trang)')+'</span></div>';
   var line2='<span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span><span class="qq">× '+g.q+'</span>'+(!multi&&e0.d?'<span class="dt">'+e0.d.split('-').reverse().join('/')+'</span>':'');
   function ky(v){return v>=1e6?'¥'+(v/1e6).toFixed(v>=1e7?1:2)+'M':yen(v)}
