@@ -302,10 +302,6 @@ header{padding:12px 24px 0}
 @media(max-width:560px){.top .in{padding:10px 12px;gap:6px}.top .upd{display:none}.top .btn .bl{display:none}.top .btn{width:38px;padding:0;justify-content:center}.top h1 .t1{font-size:16px}.top h1 .t2{font-size:9.5px}.top .logo{width:34px;height:34px}.top .logo svg{width:22px;height:22px}.top .brand{gap:8px;min-width:0;flex:1 1 0}.top h1{white-space:normal;min-width:0}.top h1 .t1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h1 .t2{display:none}.top h1 .th{display:none}.top .curt button{padding:0 8px;min-width:30px}.top .vsep{display:none}.top .search{order:5;flex-basis:100%}}
 
 /* ===== Bộ sưu tập trên PC v3 ===== */
-.ci .ni{display:flex;align-items:center;justify-content:center;font:700 10px var(--ui);color:var(--mut);text-align:center}
-.ci .t2 .eb{margin-left:auto}
-.cmp tr.mk td{font-size:12.5px;color:var(--mut);text-align:right}.cmp tr.mk td:first-child{text-align:left}.cmp tr.mk span{font-weight:700}
-
 .cmp tr.t1r{display:none}
 @media(min-width:900px){
 #colv{max-width:1560px;padding-top:4px}
@@ -324,9 +320,9 @@ header{padding:12px 24px 0}
 #colv .ci:hover{border-color:var(--faint);box-shadow:0 6px 18px rgba(0,0,0,.06)}
 #colv .ci img,#colv .ci .ni{width:76px;height:106px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #colv .cm{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
-#colv .cm .ch{grid-column:1/-1;grid-row:1}
-#colv .cm .t2{grid-column:1;grid-row:2;margin-top:5px;padding-right:6px}
-#colv .cm .plr{grid-column:2;grid-row:2;margin:5px 0 0;padding:0;display:flex;flex-direction:row;align-items:center;gap:8px}
+#colv .cm .ch{grid-column:1;grid-row:1}
+#colv .cm .t2{grid-column:1;grid-row:2;margin-top:5px}
+#colv .cm .plr{grid-column:2;grid-row:1/span 2;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #colv .cm .plr span{display:none}
 #colv .cm .plr b{font-size:18px}
 #colv .cm .plr em{font-size:12.5px;padding:1px 8px}
@@ -478,11 +474,6 @@ function setC(c){var n=num(cbI.value);if(n!=null&&c!==cSel)n=c==='VND'?Math.roun
 document.querySelectorAll('#ccur button').forEach(function(b){b.onclick=function(){setC(b.dataset.c)}});
 cbI.addEventListener('input',function(){var p=cbI.value.length-cbI.selectionStart;fmtIn();try{var q=Math.max(0,cbI.value.length-p);cbI.setSelectionRange(q,q)}catch(e){}});
 function alt(v){return DISP==='VND'?'≈ ¥'+Math.round(v).toLocaleString('ja-JP'):'≈ '+vnd(v*VND)}
-function noImgF(el){var d=document.createElement('span');d.className='ni';d.textContent=el.dataset.cd||'';el.replaceWith(d)}window.noImg=noImgF;
-var phReq=false;
-function mkt(g){var r=g.r;if(!r)return '';var cnt=g.k==='P10'?r.pc:r.ac,parts=[];
- if(g.k==='P10'&&window.PHget){var H=PHget();if(H&&H.c){var s=H.c[String(g.id)];if(s&&s.length>1){var L=s[s.length-1],b=s[0];for(var i=s.length-1;i>=0;i--){if(L[0]-s[i][0]>=7){b=s[i];break}}var d=(L[1]-b[1])/b[1]*100;parts.push('<span class="'+(d>0.05?'up':d<-0.05?'dn':'')+'">'+(d>0.05?'▲ +':d<-0.05?'▼ −':'± ')+Math.abs(d).toFixed(1)+'%</span>')}}else if(!phReq&&window.PHload){phReq=true;PHload(function(){drawCol()})}}
- if(cnt!=null)parts.push(cnt+' tin đang bán');if(r.t7!=null)parts.push('đã bán '+(r.t7m?'≥':'')+r.t7);return parts.join(' · ')||'–'}
 function costY(e){return e.cur==='VND'&&e.bv!=null?e.bv/VND:e.b}
 function setK(k){kSel=k;document.querySelectorAll('#cgr button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
 document.querySelectorAll('#cgr button').forEach(function(b){b.onclick=function(){setK(b.dataset.k)}});
@@ -528,20 +519,20 @@ function drawCol(){
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
  else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0];
-  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" data-cd="'+esc(r.cd||'')+'" onerror="noImg(this)">':'<span class="ni"></span>';
+  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="">':'<span class="ni"></span>';
   var t1='<div class="t1">'+(r&&r.cd?'<span class="code">'+esc(r.cd)+'</span>':'')+'<span class="ttl">'+esc(r?r.t:'Thẻ '+g.id+' (không còn trên trang)')+'</span></div>';
   var line2='<span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span><span class="qq">× '+g.q+'</span>'+(!multi&&e0.d?'<span class="dt">'+e0.d.split('-').reverse().join('/')+'</span>':'');
   function ky(v){return DISP==='VND'?yen(v):v>=1e6?'¥'+(v/1e6).toFixed(v>=1e7?1:2)+'M':yen(v)}
   var bu1=g.avg!=null?ky(g.avg):'–',nw1=each!=null?ky(each):'–',buT=g.qc?ky(g.cc):'–',nwT=g.v!=null?ky(g.v):'–',tbm=multi&&g.avg!=null?' <i>TB</i>':'';
   var nums='<div class="dk"><div class="pu">'+bu1+'<i class="ar">→</i><b>'+nw1+'</b>'+(g.pr&&g.pr.src==='Cardrush A'?' <i title="SNKR không có tin bán, lấy giá Cardrush A">CR</i>':'')+'</div><div class="tt">'+(g.q>1?buT+'<i class="ar">→</i><b>'+nwT+'</b>':'<i class="na">–</i>')+'</div></div>'+
    '<table class="cmp"><tr><th></th><th>Lúc mua</th><th></th><th>Bây giờ'+(g.pr&&g.pr.src==='Cardrush A'?' <i>(CR)</i>':'')+'</th></tr>'+
-   (g.q===1?'<tr><td>Giá TB</td><td><b>'+bu1+'</b></td><td class="ar">→</td><td><b>'+nw1+'</b></td></tr><tr class="t1r mk"><td>7 ngày</td><td colspan="3">'+mkt(g)+'</td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
+   (g.q===1?'<tr><td>Giá TB</td><td><b>'+bu1+'</b></td><td class="ar">→</td><td><b>'+nw1+'</b></td></tr><tr class="t1r"><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
   var ch=(each!=null&&g.p0)?(each-g.p0)/g.p0*100:null;
   var rv=g.pl!=null?'<div class="plr '+(g.pl>=0?'up':'dn')+'"><span>Lãi / lỗ</span><b>'+sign(g.pl)+'</b><em>'+pct(g.pl/g.cc*100)+'</em></div>':'';
   var op=OPEN[g.key];
   var btn=multi?'<button class="eb" type="button" data-gk="'+esc(g.key)+'" aria-expanded="'+(op?'true':'false')+'">'+g.lots.length+' lần mua '+(op?'▴':'▾')+'</button>':'<button class="eb" type="button" data-ed="'+esc(e0.u)+'">Sửa</button>';
   var sub=multi&&op?'<div class="lots">'+g.lots.map(function(e){return '<div class="lot"><span>× '+e.q+(e.b!=null?' · mua '+yen(costY(e)):' · chưa nhập giá mua')+(e.d?' · '+e.d.split('-').reverse().join('/'):'')+'</span><button class="eb" type="button" data-ed="'+esc(e.u)+'">Sửa</button></div>'}).join('')+'</div>':'';
-  return '<div class="ci">'+img+'<div class="cm"><div class="ch">'+t1+'</div><div class="t2">'+line2+btn+'</div>'+nums+rv+sub+'</div></div>'}).join('')+'</div>';
+  return '<div class="ci">'+img+'<div class="cm"><div class="ch">'+t1+btn+'</div><div class="t2">'+line2+'</div>'+nums+rv+sub+'</div></div>'}).join('')+'</div>';
  h+='<p class="cnote">Giá Raw A lấy SNKR A, nếu không có thì lấy Cardrush A; PSA 10 lấy SNKR PSA10. Số ₫ quy đổi theo tỷ giá hôm nay (1¥ = '+VND.toLocaleString('vi-VN')+'₫); giá mua nhập bằng VNĐ được quy ra yên theo tỷ giá hôm nay. Dữ liệu bộ sưu tập chỉ lưu trên trình duyệt này: dùng “Xuất file” để sao lưu hoặc chuyển sang máy khác, rồi “Nhập file” ở máy đó.</p>';
  colv.innerHTML=h;
  var cs=document.getElementById('csort');cs.value=sortK;cs.onchange=function(){sortK=cs.value;drawCol()};
@@ -604,7 +595,6 @@ function hover(svg,id,ev){var s=H.c[id],n=s.length,r=svg.getBoundingClientRect()
  var o=svg.parentNode.querySelector('.rdo');if(o)o.innerHTML=rd(s,i)}
 function unhover(svg,id){var s=H.c[id];svg.querySelector('.vx').setAttribute('x1',-9);svg.querySelector('.vx').setAttribute('x2',-9);['ppk','cck'].forEach(function(c){var k=svg.querySelector('.'+c);if(k)k.setAttribute('cx',-9)});var o=svg.parentNode.querySelector('.rdo');if(o)o.innerHTML=rd(s,s.length-1)}
 function fill(id){var el=document.getElementById('php'+id);if(!el)return;el.innerHTML=OP[id]?(H?panel(id):'<div class="nd">Đang tải…</div>'):'';var b=document.querySelector('[data-ph="'+id+'"]');el.style.top=(innerWidth>=700&&b&&OP[id])?(b.offsetTop+b.offsetHeight)+'px':''}
-window.PHload=load;window.PHget=function(){return H};
 window.phPos=function(){Object.keys(OP).forEach(function(id){if(OP[id])fill(id)})};
 window.phBtn=function(r){if(r.p==null)return '';var id=String(r.id),op=!!OP[id];
  return '<button type="button" class="phb" data-ph="'+esc(id)+'" aria-expanded="'+op+'" aria-controls="php'+esc(id)+'">'+IC+'<span>Lịch sử giá PSA10</span>'+CV+'</button><div class="php" id="php'+esc(id)+'">'+(op?(H?panel(id):'<div class="nd">Đang tải…</div>'):'')+'</div>'};
