@@ -525,7 +525,7 @@ function chart(s){var Wd=320,L=46,R=30,T=8,Hp=140,B=20,Ht=T+Hp+B,n=s.length,x=fu
   ticks.map(function(i){return '<text x="'+x(i).toFixed(1)+'" y="'+(Ht-5)+'" fill="'+tx+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+dm(s[i][0])+'</text>'}).join('')+
   '<rect class="hit" x="'+L+'" y="0" width="'+(Wd-L-R)+'" height="'+(T+Hp)+'" fill="transparent"/></svg>'}
 function rd(s,i){var r=s[i],pv=s[i-1],d=pv?(r[1]-pv[1])/pv[1]*100:null;
- return '<b>'+dm(r[0])+'</b><span style="color:var(--p)">'+yen(r[1])+(d!=null&&Math.abs(d)>=0.05?' <small class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%</small>':'')+'</span><span style="color:#6A4CE2">'+r[2]+' tin</span>'}
+ return '<b>'+dm(r[0])+'</b><span style="color:var(--p)">'+yen(r[1])+'</span><span style="color:#6A4CE2">'+r[2]+' tin</span>'}
 function panel(id){var s=(H.c||{})[id]||[];if(s.length<2)return '<div class="nd">Chưa đủ dữ liệu (cần ít nhất 2 ngày).</div>';
  var f=s[0][1],l=s[s.length-1][1],p=(l-f)/f*100,cl=p>0.05?'up':p<-0.05?'dn':'';
  return '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)+
