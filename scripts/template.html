@@ -315,7 +315,7 @@ header{padding:12px 24px 0}
 #colv .ctool{margin-bottom:12px}
 #colv .ctool select{height:38px;font-size:14px;max-width:260px;border-radius:10px}
 #colv .ctool .cbtn{height:38px;padding:0 15px;font-size:13.5px;border-radius:10px}
-#colv .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px;align-items:start;grid-auto-rows:auto}
+#colv .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px;align-items:stretch;grid-auto-rows:auto}
 #colv .ci{grid-template-columns:76px minmax(0,1fr);padding:14px 16px;gap:16px;border-radius:14px;align-items:start;transition:box-shadow .15s,border-color .15s}
 #colv .ci:hover{border-color:var(--faint);box-shadow:0 6px 18px rgba(0,0,0,.06)}
 #colv .ci img,#colv .ci .ni{width:76px;height:106px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -526,7 +526,7 @@ function drawCol(){
   var bu1=g.avg!=null?ky(g.avg):'–',nw1=each!=null?ky(each):'–',buT=g.qc?ky(g.cc):'–',nwT=g.v!=null?ky(g.v):'–',tbm=multi&&g.avg!=null?' <i>TB</i>':'';
   var nums='<div class="dk"><div class="pu">'+bu1+'<i class="ar">→</i><b>'+nw1+'</b>'+(g.pr&&g.pr.src==='Cardrush A'?' <i title="SNKR không có tin bán, lấy giá Cardrush A">CR</i>':'')+'</div><div class="tt">'+(g.q>1?buT+'<i class="ar">→</i><b>'+nwT+'</b>':'<i class="na">–</i>')+'</div></div>'+
    '<table class="cmp"><tr><th></th><th>Lúc mua</th><th></th><th>Bây giờ'+(g.pr&&g.pr.src==='Cardrush A'?' <i>(CR)</i>':'')+'</th></tr>'+
-   (g.q===1?'<tr><td>Giá TB</td><td><b>'+bu1+'</b></td><td class="ar">→</td><td><b>'+nw1+'</b></td></tr><tr class="t1r"><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
+   (g.q===1?'<tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
   var ch=(each!=null&&g.p0)?(each-g.p0)/g.p0*100:null;
   var rv=g.pl!=null?'<div class="plr '+(g.pl>=0?'up':'dn')+'"><span>Lãi / lỗ</span><b>'+sign(g.pl)+'</b><em>'+pct(g.pl/g.cc*100)+'</em></div>':'';
   var op=OPEN[g.key];
