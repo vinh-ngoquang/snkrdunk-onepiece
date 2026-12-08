@@ -302,7 +302,7 @@ header{padding:12px 24px 0}
 @media(max-width:560px){.top .in{padding:10px 12px;gap:6px}.top .upd{display:none}.top .btn .bl{display:none}.top .btn{width:38px;padding:0;justify-content:center}.top h1 .t1{font-size:16px}.top h1 .t2{font-size:9.5px}.top .logo{width:34px;height:34px}.top .logo svg{width:22px;height:22px}.top .brand{gap:8px;min-width:0;flex:1 1 0}.top h1{white-space:normal;min-width:0}.top h1 .t1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h1 .t2{display:none}.top h1 .th{display:none}.top .curt button{padding:0 8px;min-width:30px}.top .vsep{display:none}.top .search{order:5;flex-basis:100%}}
 
 /* ===== Bộ sưu tập trên PC v3 ===== */
-.cmp tr.t1r{display:none}
+.cmp tr.t1r{display:none}.cmp tr.emp{display:none}@media(min-width:900px){#colv .cmp tr.emp{display:table-row}}
 @media(min-width:900px){
 #colv{max-width:1560px;padding-top:4px}
 #colv .csum{gap:0;background:var(--sleeve);border:1px solid var(--line);border-radius:16px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
@@ -526,7 +526,7 @@ function drawCol(){
   var bu1=g.avg!=null?ky(g.avg):'–',nw1=each!=null?ky(each):'–',buT=g.qc?ky(g.cc):'–',nwT=g.v!=null?ky(g.v):'–',tbm=multi&&g.avg!=null?' <i>TB</i>':'';
   var nums='<div class="dk"><div class="pu">'+bu1+'<i class="ar">→</i><b>'+nw1+'</b>'+(g.pr&&g.pr.src==='Cardrush A'?' <i title="SNKR không có tin bán, lấy giá Cardrush A">CR</i>':'')+'</div><div class="tt">'+(g.q>1?buT+'<i class="ar">→</i><b>'+nwT+'</b>':'<i class="na">–</i>')+'</div></div>'+
    '<table class="cmp"><tr><th></th><th>Lúc mua</th><th></th><th>Bây giờ'+(g.pr&&g.pr.src==='Cardrush A'?' <i>(CR)</i>':'')+'</th></tr>'+
-   (g.q===1?'<tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
+   (g.q===1?'<tr class="emp"><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>':'<tr><td>Giá TB</td><td>'+bu1+'</td><td class="ar">→</td><td>'+nw1+'</td></tr><tr><td>Tổng</td><td><b>'+buT+'</b></td><td class="ar">→</td><td><b>'+nwT+'</b></td></tr>')+'</table>';
   var ch=(each!=null&&g.p0)?(each-g.p0)/g.p0*100:null;
   var rv=g.pl!=null?'<div class="plr '+(g.pl>=0?'up':'dn')+'"><span>Lãi / lỗ</span><b>'+sign(g.pl)+'</b><em>'+pct(g.pl/g.cc*100)+'</em></div>':'';
   var op=OPEN[g.key];
