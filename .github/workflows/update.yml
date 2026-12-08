@@ -71,6 +71,10 @@ jobs:
           REBUILD_ONLY: ${{ inputs.rebuild_only && '1' || '0' }}
           ADD_EVENT_MANGA: ${{ inputs.add_event_manga && '1' || '0' }}
 
+      - name: Kiểm tra dữ liệu đầy đủ
+        if: steps.chk.outputs.skip != 'true' && !inputs.rebuild_only && !inputs.add_event_manga
+        run: python scripts/check_data.py
+
       - name: Lưu snapshot dữ liệu vào repo
         if: steps.chk.outputs.skip != 'true'
         run: |

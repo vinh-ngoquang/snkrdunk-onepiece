@@ -136,6 +136,20 @@ def list_cards():
                 pid = m.group(1)
                 items.setdefault(pid, {"id": pid, "g": g, "n": name, "img": x.get("thumbnailUrl", "")})
         print(f"'{kw or '(tất cả)'}': +{len(items) - before} → {len(items)} thẻ")
+    # Tìm kiếm SNKRDUNK trả kết quả không ổn định: thẻ hôm qua có, hôm nay có thể không hiện.
+    # Giữ lại mọi thẻ của bản lưu gần nhất (lấy giá trực tiếp theo id) để lịch sử không bị đứt.
+    snaps = sorted(DATA.glob("20*.json"))
+    if snaps:
+        try:
+            prev = json.loads(snaps[-1].read_text(encoding="utf-8"))["cards"]
+            kept = 0
+            for c in prev:
+                if str(c["id"]) not in items:
+                    items[str(c["id"])] = {"id": str(c["id"]), "g": c["g"], "n": c["n"], "img": c.get("img", "")}
+                    kept += 1
+            print(f"Giữ lại {kept} thẻ có trong bản lưu {snaps[-1].stem} nhưng hôm nay tìm kiếm không trả về")
+        except Exception as e:  # noqa: BLE001
+            print(f"Không đọc được bản lưu trước: {e}", file=sys.stderr)
     try:
         for c in event_manga_cards():
             items.setdefault(c["id"], c)["g"] = EM

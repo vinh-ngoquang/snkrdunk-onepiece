@@ -3,7 +3,7 @@
 - Trang thẻ bản Nhật https://snkrdunk.com/apparels/{id} chứa "productCatalogId" (mã dùng cho lịch sử giao dịch).
   Mã này cố định nên được lưu vào data/jp_catalog.json, mỗi thẻ chỉ tải trang một lần.
 - /v3/products/{catalogId}/trading-history luôn trả 20 giao dịch gần nhất (không phân trang, không lọc được).
-  Vì vậy mỗi ngày gộp giao dịch mới vào data/trades.json (giữ 30 ngày) để đếm đủ cho thẻ bán chạy.
+  Vì vậy mỗi ngày gộp giao dịch mới vào data/trades.json (giữ toàn bộ) để đếm đủ cho thẻ bán chạy.
 - Đếm mọi hạng (A, B, PSA10, PSA9...). Trường trên thẻ:
     t7  = số giao dịch 7 ngày gần nhất,  t7p = 7 ngày trước đó,
     t7m / t7pm = True nếu dữ liệu chưa đủ để chắc chắn (con số là "ít nhất").
@@ -23,7 +23,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 CAT_FILE = ROOT / "data" / "jp_catalog.json"
 TRADES_FILE = ROOT / "data" / "trades.json"
-KEEP_DAYS = 30
+KEEP_DAYS = None  # giữ toàn bộ giao dịch (lịch sử giá bán thật), không xoá
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept-Language": "ja-JP,ja;q=0.9"}
 
@@ -128,7 +128,7 @@ def attach(cards, workers=3, pause=0.4):
                 # lần trước đã đủ tới last_fetch; lần này đủ từ oldest -> liên tục nếu oldest <= last_fetch
                 rec["since"] = rec["since"] if oldest <= rec["last_fetch"] else oldest
             rec["last_fetch"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-            keep = (now - dt.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            keep = (now - dt.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ") if KEEP_DAYS else ""
             rec["trades"] = [t for t in _merge(rec["trades"], tr) if t[0] >= keep]
     print(f"SNKRDUNK JP: lịch sử giao dịch {ok}/{len(cards)} thẻ ({time.monotonic()-t0:.0f}s)")
 
