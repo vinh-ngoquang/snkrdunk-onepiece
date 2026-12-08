@@ -414,6 +414,7 @@ header{padding:12px 24px 0}
 @media(max-width:560px){.hb{font-size:25px}.hs{font-size:12.5px;gap:3px 12px}}
 body.colmode footer{display:none}
 .top .logo{background:#14213D!important;box-shadow:none!important}
+.rdo{flex-wrap:wrap;row-gap:0;column-gap:10px;line-height:1.35;align-content:flex-start}.rdo b,.rdo span{white-space:nowrap}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -677,34 +678,35 @@ function merge(P,R){var days=(P.d||[]).length>=(R.d||[]).length?P.d:R.d,ix={},c=
 function dm(i){var d=H.d[i]||'';return d.slice(8,10)+'/'+d.slice(5,7)}
 function kk(v){if(DISP==='VND'){var d=v*VND,a=Math.abs(d);return a>=1e9?(d/1e9).toFixed(2).replace('.',',')+'tỷ':a>=1e6?(d/1e6).toFixed(a>=1e8?0:a>=1e7?1:2).replace('.',',')+'tr':Math.round(d/1000)+'k'}return '¥'+(v>=1e6?(v/1e6).toFixed(2)+'M':(v/1000).toFixed(1)+'k')}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
-function chart(s){var Wd=320,L=46,R=30,T=8,Hp=140,B=20,Ht=T+Hp+B,n=s.length,x=function(i){return L+i*(Wd-L-R)/(n-1)};
- var cP=css('--p')||'#C21A30',cC='#6A4CE2',cR=css('--cr')||'#A86200',gr=css('--line')||'#e5e5e5',tx=css('--mut')||'#777',bg=css('--well')||'#f3f3f3',dot=n<=20?2.6:n<=45?1.6:0;
+function chart(s){var Wd=320,L=40,R=10,T=8,Hp=124,G=10,BH=22,Ht=T+Hp+G+BH+16,n=s.length,x=function(i){return L+i*(Wd-L-R)/(n-1)};
+ var cP=css('--p')||'#C21A30',cR='#D98A00',cN='#9AA3AE',gr=css('--line')||'#e5e5e5',tx=css('--mut')||'#777',bg=css('--well')||'#f3f3f3',dot=n<=20?2.3:n<=45?1.5:0;
  function sc(vals,int){vals=vals.filter(function(v){return v!=null});var mx=vals.length?Math.max.apply(0,vals):0;
   var raw=Math.max(mx*1.08,int?3:1)/3,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;if(int)st=Math.max(1,Math.ceil(st));
   var lo=0,hi=st*3;return {lo:lo,hi:hi,y:function(v){return T+Hp-(v-lo)/(hi-lo)*Hp}}}
- var P=s.map(function(r){return r[1]}),C=s.map(function(r){return r[2]}),Q=s.map(function(r){return r[3]}),sp=sc(P.concat(Q)),scn=sc(C,1),g='',hasC=C.some(function(v){return v!=null}),hasQ=Q.some(function(v){return v!=null});
- for(var k=0;k<=3;k++){var yy=T+Hp*k/3,vp=sp.hi-(sp.hi-sp.lo)*k/3,vc=scn.hi-(scn.hi-scn.lo)*k/3;
+ var P=s.map(function(r){return r[1]}),C=s.map(function(r){return r[2]}),Q=s.map(function(r){return r[3]}),sp=sc(P.concat(Q)),g='',hasQ=Q.some(function(v){return v!=null});
+ var cmax=Math.max.apply(0,C.map(function(v){return v||0}))||1,bt=T+Hp+G;
+ for(var k=0;k<=3;k++){var yy=T+Hp*k/3,vp=sp.hi-(sp.hi-sp.lo)*k/3;
   g+='<line x1="'+L+'" x2="'+(Wd-R)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="'+gr+'"'+(k<3?' stroke-dasharray="2 3"':'')+'/>'+
-   '<text x="'+(L-5)+'" y="'+(yy+3.5).toFixed(1)+'" fill="'+tx+'" text-anchor="end">'+(vp?kk(vp):'0')+'</text>'+
-   (hasC?'<text x="'+(Wd-R+5)+'" y="'+(yy+3.5).toFixed(1)+'" fill="'+cC+'">'+(Math.round(vc*10)/10).toString().replace(/\.0$/,'')+'</text>':'')}
- function line(vals,s2,col,cls,w,dash){var d='',pen=false;vals.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+s2.y(v).toFixed(1);pen=true});
+   '<text x="'+(L-5)+'" y="'+(yy+3.5).toFixed(1)+'" fill="'+tx+'" text-anchor="end">'+(vp?kk(vp):'0')+'</text>'}
+ for(var i=0;i<n-1;i++){if(P[i]==null||P[i+1]==null||Q[i]==null||Q[i+1]==null)continue;var up=(P[i]+P[i+1])>=(Q[i]+Q[i+1]);
+  g+='<polygon points="'+x(i).toFixed(1)+','+sp.y(P[i]).toFixed(1)+' '+x(i+1).toFixed(1)+','+sp.y(P[i+1]).toFixed(1)+' '+x(i+1).toFixed(1)+','+sp.y(Q[i+1]).toFixed(1)+' '+x(i).toFixed(1)+','+sp.y(Q[i]).toFixed(1)+'" fill="'+(up?cP:cR)+'" opacity=".13"/>'}
+ var bw=Math.max(2,Math.min(8,(Wd-L-R)/n*0.3));
+ C.forEach(function(v,i){if(!v)return;var h=v/cmax*BH;g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+(bt+BH-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+cN+'" opacity=".5"/>'});
+ function line(vals,col,cls,w){var d='',pen=false;vals.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+sp.y(v).toFixed(1);pen=true});
   var last=-1;vals.forEach(function(v,i){if(v!=null)last=i});
-  return (d?'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>':'')+
-   vals.map(function(v,i){return v!=null&&(dot||i==last||(i>0&&vals[i-1]==null&&(i==n-1||vals[i+1]==null)))?'<circle class="'+cls+'" data-i="'+i+'" cx="'+x(i).toFixed(1)+'" cy="'+s2.y(v).toFixed(1)+'" r="'+(i==last?3.4:dot||2.6)+'" fill="'+col+'" stroke="'+bg+'" stroke-width="1.2"/>':''}).join('')+
+  return (d?'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>':'')+
+   vals.map(function(v,i){return v!=null&&(dot||i==last||(i>0&&vals[i-1]==null&&(i==n-1||vals[i+1]==null)))?'<circle class="'+cls+'" data-i="'+i+'" cx="'+x(i).toFixed(1)+'" cy="'+sp.y(v).toFixed(1)+'" r="'+(i==last?3.6:dot||2.3)+'" fill="'+col+'" stroke="'+bg+'" stroke-width="1.2"/>':''}).join('')+
    '<circle class="'+cls+'k" cx="-9" cy="-9" r="4.5" fill="'+col+'" stroke="'+bg+'" stroke-width="2"/>'}
  var ticks=n<=6?s.map(function(_,i){return i}):[0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1];
- return '<svg class="ch2" data-l="'+L+'" data-r="'+R+'" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="Giá PSA10 và Cardrush A (trục trái), số tin PSA10 (trục phải) theo ngày">'+g+
-  
-  (hasC?line(C,scn,cC,'cc',1.8,'4 3'):'')+(hasQ?line(Q,sp,cR,'rr',2.2):'')+line(P,sp,cP,'pp',2.4)+
-  '<line class="vx" x1="-9" x2="-9" y1="'+T+'" y2="'+(T+Hp)+'" stroke="'+tx+'" stroke-width="1" opacity=".5"/>'+
-  ticks.map(function(i){return '<text x="'+x(i).toFixed(1)+'" y="'+(Ht-5)+'" fill="'+tx+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+dm(s[i][0])+'</text>'}).join('')+
-  '<rect class="hit" x="'+L+'" y="0" width="'+(Wd-L-R)+'" height="'+(T+Hp)+'" fill="transparent"/></svg>'}
-function rd(s,i){var r=s[i];
- return '<b>'+dm(r[0])+'</b>'+(r[1]!=null?'<span style="color:var(--p)">PSA10 '+yen(r[1])+'</span>':'')+(r[3]!=null?'<span style="color:var(--cr)">CR '+yen(r[3])+'</span>':'')+(r[2]!=null?'<span style="color:#6A4CE2">'+r[2]+' tin</span>':'')}
+ return '<svg class="ch2" data-l="'+L+'" data-r="'+R+'" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="Giá PSA10 và Cardrush A theo ngày, cột xám là số tin PSA10">'+g+
+  (hasQ?line(Q,cR,'rr',2.2):'')+line(P,cP,'pp',2.4)+
+  '<line class="vx" x1="-9" x2="-9" y1="'+T+'" y2="'+(bt+BH)+'" stroke="'+tx+'" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>'+
+  ticks.map(function(i){return '<text x="'+x(i).toFixed(1)+'" y="'+(Ht-3)+'" fill="'+tx+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+dm(s[i][0])+'</text>'}).join('')+
+  '<rect class="hit" x="'+L+'" y="0" width="'+(Wd-L-R)+'" height="'+(bt+BH)+'" fill="transparent"/></svg>'}
+function rd(s,i){var r=s[i],g=r[1]!=null&&r[3]!=null?r[1]-r[3]:null;
+ return '<b>'+dm(r[0])+'</b>'+(r[1]!=null?'<span style="color:var(--p)">PSA10 '+yen(r[1])+'</span>':'')+(r[3]!=null?'<span style="color:#D98A00">CR '+yen(r[3])+'</span>':'')+'<span style="color:var(--mut)">'+(g!=null?'chênh '+(g>=0?'+':'−')+yen(Math.abs(g)).replace(/^-/,'')+(r[2]!=null?' · ':''):'')+(r[2]!=null?r[2]+' tin':'')+'</span>'}
 function panel(id){var s=(H.c||{})[id]||[];if(s.length<2)return '<div class="nd">Chưa đủ dữ liệu (cần ít nhất 2 ngày).</div>';
- var hasP=s.some(function(r){return r[1]!=null}),hasQ=s.some(function(r){return r[3]!=null});
- return '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)+
-  '<div class="lg">'+(hasP?'<span><i style="background:var(--p)"></i>PSA10</span>':'')+(hasQ?'<span><i style="background:var(--cr)"></i>Cardrush A</span>':'')+(hasP?'<span><i style="background:repeating-linear-gradient(90deg,#6A4CE2 0 4px,transparent 4px 7px)"></i>Số tin PSA10 (trục phải)</span>':'')+'</div>'}
+ return '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)}
 function hover(svg,id,ev){var s=H.c[id],n=s.length,r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left,xv=px*vb.width/r.width;
  var L=+svg.dataset.l,R=+svg.dataset.r,i=Math.max(0,Math.min(n-1,Math.round((xv-L)/((vb.width-L-R)/(n-1)))));
  var X=L+i*(vb.width-L-R)/(n-1),vx=svg.querySelector('.vx');vx.setAttribute('x1',X);vx.setAttribute('x2',X);
