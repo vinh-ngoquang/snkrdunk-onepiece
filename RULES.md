@@ -107,4 +107,4 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 
 ## 7. Lịch sử giá PSA10 trên thẻ
 - Mỗi lần dựng trang tạo `site/psa_hist.json` từ mọi snapshot `data/20*.json`: giá PSA10 thấp nhất (¥, theo tỷ giá ngày đó) và số tin PSA10 theo ngày. Bắt đầu từ 03/12/2026 (ngày đầu có snapshot).
-- Trang chỉ tải file này khi bấm nút "Lịch sử giá PSA10" trên thẻ. Biểu đồ 2 tầng (giá / số tin) chung trục ngày; bảng hiện 14 ngày gần nhất, có nút Xem thêm.
+- Trang chỉ tải file này khi bấm nút "Lịch sử giá PSA10" trên thẻ. Biểu đồ 2 tầng (giá / số tin) chung trục ngày; không có bảng; chạm hoặc rê chuột vào biểu đồ để xem giá và số tin từng ngày.
