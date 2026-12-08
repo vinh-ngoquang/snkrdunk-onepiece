@@ -450,6 +450,10 @@ def build_site(cards, rate, now, save):
                 .replace("__UPDATED__", now.strftime("%H:%M %d/%m/%Y"))
                 .replace("__BUILD__", str(int(time.time()))))
     (SITE / "index.html").write_text(html, encoding="utf-8")
+    import shutil
+    for f in (ROOT / "static").glob("*"):
+        if f.is_file():
+            shutil.copy2(f, SITE / f.name)
 
     snapshot = {"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
