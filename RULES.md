@@ -105,3 +105,6 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 - Ghép giá Cardrush: chỉ xét sản phẩm 漫画絵 + 【R/P】, không 漫画背景.
 - Lần đầu (05/12/2026): 18 thẻ, từ The Best vol.2 (OP09-020/057/078/096) và OP10 trở đi. Thêm vào dữ liệu ngày bằng workflow_dispatch `add_event_manga=true` (biến ADD_EVENT_MANGA=1), không tải lại thẻ cũ.
 
+## 7. Lịch sử giá PSA10 trên thẻ
+- Mỗi lần dựng trang tạo `site/psa_hist.json` từ mọi snapshot `data/20*.json`: giá PSA10 thấp nhất (¥, theo tỷ giá ngày đó) và số tin PSA10 theo ngày. Bắt đầu từ 03/12/2026 (ngày đầu có snapshot).
+- Trang chỉ tải file này khi bấm nút "Lịch sử giá PSA10" trên thẻ. Biểu đồ 2 tầng (giá / số tin) chung trục ngày; bảng hiện 14 ngày gần nhất, có nút Xem thêm.

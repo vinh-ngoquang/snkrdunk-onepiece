@@ -357,6 +357,25 @@ def write_history():
                             _tc(c.get("t7"), c.get("t7m")), _tc(c.get("t7p"), c.get("t7pm"))])
                 n += 1
     print(f"history.csv: {n} dòng")
+    write_psa_hist()
+
+
+def write_psa_hist():
+    """site/psa_hist.json: giá PSA10 thấp nhất (¥) và số tin theo ngày của từng thẻ, cho nút "Lịch sử giá PSA10".
+    Dạng {"d": ["2026-12-03", ...], "c": {id: [[chỉ số ngày, giá, số tin], ...]}}; trang chỉ tải khi bấm nút."""
+    days, ser = [], {}
+    for snap in sorted(DATA.glob("20*.json")):
+        d = json.loads(snap.read_text(encoding="utf-8"))
+        rate = d.get("usd_jpy")
+        if not rate:
+            continue
+        di = len(days)
+        days.append(snap.stem)
+        for c in d["cards"]:
+            if c.get("p") is not None:
+                ser.setdefault(str(c["id"]), []).append([di, round(c["p"] * rate), c.get("pc") or 0])
+    (SITE / "psa_hist.json").write_text(json.dumps({"d": days, "c": ser}, separators=(",", ":")), encoding="utf-8")
+    print(f"psa_hist.json: {len(ser)} thẻ, {len(days)} ngày")
 
 
 def build_site(cards, rate, now, save):
