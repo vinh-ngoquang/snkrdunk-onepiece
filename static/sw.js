@@ -1,5 +1,5 @@
-// Web app "Giá OP": luôn lấy bản mới nhất khi có mạng, mất mạng thì dùng bản đã lưu lần trước.
-const CACHE = 'giaop-v1';
+// Web app "Kho Báu": luôn lấy bản mới nhất khi có mạng, mất mạng thì dùng bản đã lưu lần trước.
+const CACHE = 'khobau-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
