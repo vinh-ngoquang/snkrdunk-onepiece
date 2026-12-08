@@ -704,7 +704,7 @@ function chart(s){var Wd=320,L=40,R=10,T=8,Hp=124,G=10,BH=22,Ht=T+Hp+G+BH+16,n=s
   ticks.map(function(i){return '<text x="'+x(i).toFixed(1)+'" y="'+(Ht-3)+'" fill="'+tx+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+dm(s[i][0])+'</text>'}).join('')+
   '<rect class="hit" x="'+L+'" y="0" width="'+(Wd-L-R)+'" height="'+(bt+BH)+'" fill="transparent"/></svg>'}
 function rd(s,i){var r=s[i],g=r[1]!=null&&r[3]!=null?r[1]-r[3]:null;
- return '<b>'+dm(r[0])+'</b>'+(r[1]!=null?'<span style="color:var(--p)">PSA10 '+yen(r[1])+'</span>':'')+(r[3]!=null?'<span style="color:#D98A00">CR '+yen(r[3])+'</span>':'')+'<span style="color:var(--mut)">'+(g!=null?'chênh '+(g>=0?'+':'−')+yen(Math.abs(g)).replace(/^-/,'')+(r[2]!=null?' · ':''):'')+(r[2]!=null?r[2]+' tin':'')+'</span>'}
+ return '<b>'+dm(r[0])+'</b>'+(r[1]!=null?'<span style="color:var(--p)">PSA10 '+yen(r[1])+'</span>':'')+(r[3]!=null?'<span style="color:#D98A00">CR '+yen(r[3])+'</span>':'')+'<span style="color:var(--mut);font-weight:500">'+(g!=null?'chênh '+(g>=0?'+':'−')+yen(Math.abs(g)).replace(/^-/,'')+(r[2]!=null?' · ':''):'')+(r[2]!=null?r[2]+' tin':'')+'</span>'}
 function panel(id){var s=(H.c||{})[id]||[];if(s.length<2)return '<div class="nd">Chưa đủ dữ liệu (cần ít nhất 2 ngày).</div>';
  return '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)}
 function hover(svg,id,ev){var s=H.c[id],n=s.length,r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left,xv=px*vb.width/r.width;
