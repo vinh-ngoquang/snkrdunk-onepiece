@@ -389,6 +389,7 @@ def write_history():
     print(f"history.csv: {n} dòng")
     write_psa_hist()
     write_a_hist()
+    write_cr_hist()
 
 
 def write_psa_hist():
@@ -431,6 +432,34 @@ def write_a_hist():
                 last[k] = v
     (SITE / "a_hist.json").write_text(json.dumps({"d": days, "c": ser}, separators=(",", ":")), encoding="utf-8")
     print(f"a_hist.json: {len(ser)} thẻ, {len(days)} ngày")
+
+
+def write_cr_hist():
+    """site/cr_hist.json: giá Cardrush A (¥) theo ngày, cho đường Cardrush trong biểu đồ "Lịch sử giá".
+    Chỉ ghi ngày giá đổi (null = ngày đó không có giá): {"d": [ngày...], "c": {id: [[chỉ số ngày, giá|null], ...]}}."""
+    days, ser, last = [], {}, {}
+    for snap in sorted(DATA.glob("20*.json")):
+        d = json.loads(snap.read_text(encoding="utf-8"))
+        if not d.get("usd_jpy"):
+            continue
+        di = len(days)
+        days.append(snap.stem)
+        seen = set()
+        for c in d["cards"]:
+            k = str(c["id"])
+            seen.add(k)
+            v = c.get("cr")
+            if k not in last and v is None:
+                continue
+            if last.get(k, "x") != v:
+                ser.setdefault(k, []).append([di, v])
+                last[k] = v
+        for k in list(last):
+            if k not in seen and last[k] is not None:
+                ser[k].append([di, None])
+                last[k] = None
+    (SITE / "cr_hist.json").write_text(json.dumps({"d": days, "c": ser}, separators=(",", ":")), encoding="utf-8")
+    print(f"cr_hist.json: {len(ser)} thẻ, {len(days)} ngày")
 
 
 def build_site(cards, rate, now, save):
