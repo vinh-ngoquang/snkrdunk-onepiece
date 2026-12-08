@@ -357,68 +357,17 @@ header{padding:12px 24px 0}
 #colv .ci img,#colv .ci .ni{width:72px;height:100px}
 #colv .clist{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
 }
-
-/* ===== Header v4: nền trắng, kiểu sàn TMĐT ===== */
-.top{background:var(--sleeve);color:var(--ink);border-bottom:1px solid var(--line);padding:0;position:relative;z-index:6}
-.top .in{max-width:1500px;margin:auto;padding:0 32px;height:68px;display:flex;align-items:center;gap:28px;flex-wrap:nowrap}
-.top .brand{flex:none;gap:10px;margin:0;color:var(--ink);text-decoration:none}
-.top .logo{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--sleeve);box-shadow:none;display:grid;place-items:center}
-.top .logo svg{width:22px;height:22px}
-.top h1 .t1{font:900 20px/1 var(--ui);letter-spacing:-.4px;color:var(--ink)}
-.top h1 .t2,.top h1 .th{display:none}
-.top .tabs{background:none;border:0;flex:none}
-.top .tabs .tin{padding:0;gap:22px;max-width:none}
-.top .tabs button{font:500 15px var(--ui);color:var(--ink);padding:0;height:68px;border:0;border-bottom:2px solid transparent;border-radius:0;gap:6px}
-.top .tabs button:hover{color:var(--mut)}
-.top .tabs button[aria-selected=true]{font-weight:700;border-bottom-color:var(--ink)}
-.top .tabs .n{font-size:11px;background:var(--well);color:var(--mut)}
-.top .tabs button[aria-selected=true] .n{background:var(--ink);color:var(--sleeve)}
-.top .search{flex:1;min-width:200px;margin:0}
-.top .sbox{max-width:none;margin:0}
-.top .sbox input{height:46px;border-radius:999px;border:1px solid transparent;background:var(--well);color:var(--ink);font-size:14.5px;padding:0 80px 0 48px;box-shadow:none}
-.top .sbox input:focus{background:var(--sleeve);border-color:var(--ink);outline:0}
-.top .sbox>svg{left:18px}
-.top .upd{background:none;box-shadow:none;height:auto;padding:0;color:var(--faint);font-size:12px;flex-direction:column;align-items:flex-end;gap:0;line-height:1.25}
-.top .upd .dot{display:none}
-.top .upd b{color:var(--ink);font-size:12.5px}
-.top .curt{background:var(--well);border:0;border-radius:999px;padding:3px;height:auto}
-.top .curt button{color:var(--mut);height:30px;min-width:32px;padding:0 9px;border-radius:999px}
-.top .curt button.on{background:var(--ink);color:var(--sleeve)}
-.top .vsep{display:none}
-.top .btn,.top .btn.pri{width:40px;height:40px;padding:0;justify-content:center;border:0;border-radius:50%;background:none;color:var(--ink);box-shadow:none}
-.top .btn:hover,.top .btn.pri:hover{background:var(--well)}
-.top .btn svg{width:22px;height:22px}
-.top .btn .bl{display:none}
-.top .in>.upd,.top .in>.curt{flex:none}
-.top .acts{display:flex;align-items:center;gap:6px}
-@media(min-width:901px){.top .search{order:0;flex-basis:0}}
-@media(max-width:1180px){.top .in{gap:18px;padding:0 20px}.top .upd{display:none}}
-@media(max-width:900px){
-.top .in{height:auto;flex-wrap:wrap;padding:10px 14px 0;row-gap:10px;column-gap:8px}
-.top .brand{margin-right:auto;flex:1 1 0;min-width:0}
-.top h1{min-width:0}
-.top h1 .t1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.top .curt button{height:28px;min-width:30px;padding:0 8px}
-.top .logo{width:30px;height:30px}.top .logo svg{width:19px;height:19px}
-.top .upd{display:none}
-.top .search{order:5;flex-basis:100%}
-.top .sbox input{height:42px}
-.top .tabs{order:6;flex-basis:100%}
-.top .tabs .tin{gap:22px}
-.top .tabs button{height:42px;font-size:14.5px}
-.top .btn,.top .btn.pri{width:36px;height:36px}
-}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5.5 18.4 16 16 26.5 13.6 16Z" fill="currentColor"/><path d="M16 5.5 18.4 16H13.6Z" fill="#E5383B"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
- <nav class="tabs"><div class="tin" role="tablist"><button role="tab" id="tab-price" data-tab="price" aria-selected="true">Bảng giá</button><button role="tab" id="tab-col" data-tab="col" aria-selected="false">Bộ sưu tập <span class="n" id="coln">0</span></button></div></nav>
  <div class="search"><div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" autocomplete="off" aria-label="Tìm theo tên hoặc mã thẻ" placeholder="Tìm theo tên hoặc mã thẻ: luffy, hancock op07, nami manga"><button id="qx" type="button" aria-label="Xóa">×</button><button id="qdd" type="button" aria-label="Gợi ý tên" aria-expanded="false" aria-controls="qsug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="qsug" class="sug" role="listbox" hidden></ul></div></div>
- <div class="upd" title="Giá cập nhật mỗi sáng: __UPDATED__"><i class="dot" aria-hidden="true"></i><span>Cập nhật</span><b>__UPDATED__</b></div>
+ <div class="upd" title="Giá cập nhật mỗi sáng"><i class="dot" aria-hidden="true"></i><span>Cập nhật</span><b>__UPDATED__</b></div>
  <div class="curt" role="group" aria-label="Hiện giá bằng"><button type="button" data-d="JPY" title="Hiện giá bằng yên">¥</button><button type="button" data-d="VND" title="Hiện giá bằng VNĐ">₫</button></div>
  <i class="vsep" aria-hidden="true"></i>
  <button class="btn" id="howbtn" type="button" aria-expanded="false" aria-controls="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="bl">Cách tính</span></button>
  <a class="btn pri" href="history.csv" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="bl">Tải CSV lịch sử</span></a>
 </div></div>
+<nav class="tabs"><div class="tin" role="tablist"><button role="tab" id="tab-price" data-tab="price" aria-selected="true">Bảng giá</button><button role="tab" id="tab-col" data-tab="col" aria-selected="false">Bộ sưu tập <span class="n" id="coln">0</span></button></div></nav>
 <header>
  <section class="how" id="how">
   <div><h3>SNKR A và SNKR PSA10</h3><p>Tin đang bán rẻ nhất trên SNKRDUNK ở hạng “A (Mint)” và PSA 10, số trong ngoặc là số tin đang bán. Giá USD quy ra yên theo tỷ giá ngày __UPDATED_DATE__. Giá A cao hơn PSA 10 thì ô A để trống.</p></div>
