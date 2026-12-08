@@ -80,13 +80,14 @@ body.colmode .bar,body.colmode #g,body.colmode #more,body.colmode #qinfo{display
 .phb{margin-top:10px;width:100%;font:600 13px var(--ui);color:var(--mut);background:var(--well);border:1px solid transparent;border-radius:9px;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .phb svg{width:15px;height:15px;flex:none}.phb .cv{width:10px;height:10px;transition:transform .15s}
 .phb[aria-expanded=true]{background:var(--pbg);color:var(--p)}.phb[aria-expanded=true] .cv{transform:rotate(180deg)}
+@media(min-width:700px){.c{position:relative}.php{position:absolute;left:12px;right:12px;z-index:3;background:var(--sleeve);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.18);margin-top:6px}}
 .php:empty{display:none}.php{margin-top:8px;background:var(--well);border-radius:10px;padding:10px 10px 6px;font-variant-numeric:tabular-nums}
 .php .hs{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut);gap:8px}.php .hs b{font-size:13px}
 .php .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin:2px 0 2px}.php .lg span{display:flex;align-items:center;gap:4px}.php .lg i{display:inline-block;width:14px;height:2px;border-radius:2px}
 .php svg.ch2{display:block;width:100%;height:auto;margin:2px 0 4px}.php svg.ch2 text{font:500 10px var(--ui)}
 .php table{width:100%;border-collapse:collapse;font-size:12.5px}.php th{font-weight:500;color:var(--mut);font-size:11px;text-align:right;padding:2px 0 3px}.php th:first-child,.php td:first-child{text-align:left}
 .php td{text-align:right;padding:5px 0;border-top:1px solid var(--line);white-space:nowrap}.php td b{font-weight:700}.php td small{color:var(--faint);font-size:11px}
-.php .rdo{display:flex;gap:10px;align-items:baseline;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums;min-height:18px}.php .rdo b{font-weight:700}.php .rdo span{font-weight:700}.php .rdo small{font-size:11px;font-weight:600}
+.php .rdo{display:flex;gap:10px;align-items:baseline;font-size:12.5px;margin-top:0;font-variant-numeric:tabular-nums;min-height:18px}.php .rdo b{font-weight:700}.php .rdo span{font-weight:700}.php .rdo small{font-size:11px;font-weight:600}
 .php .lg .ht{margin-left:auto;color:var(--faint)}.php svg.ch2{touch-action:pan-y}
 .php .more{width:100%;margin-top:4px;font:600 12px var(--ui);color:var(--mut);background:none;border:0;padding:6px;cursor:pointer;text-decoration:underline}
 .php .nd{font-size:12.5px;color:var(--mut);text-align:center;padding:8px 0}
@@ -343,7 +344,7 @@ $('#qx').style.display=T.length?'block':'none';
 if(T.length){var all=D.filter(function(r){return hit(r,T)});var by={};all.forEach(function(r){by[r.g]=(by[r.g]||0)+1});var parts=Object.keys(by).map(function(g){return g+' '+by[g]}).join(', ');var hidden=all.length-L.length;
 $('#qinfo').innerHTML=all.length?('Tìm thấy <b>'+all.length+'</b> thẻ ('+parts+')'+(hidden>0?'. '+hidden+' thẻ đang bị ẩn bởi nhóm hoặc bộ lọc. <a id="qall">Hiện tất cả</a>':'')):'Không có thẻ nào khớp. Thử gõ ít chữ hơn, ví dụ chỉ tên nhân vật.';
 var qa=document.getElementById('qall');if(qa)qa.onclick=function(){$('#f').value='any';grp='all';document.querySelectorAll('#grp button').forEach(function(b){b.classList.toggle('on',b.dataset.v=='all')});kp();draw(true)}}else{$('#qinfo').textContent=''}
-$('#cnt').innerHTML='<b>'+L.length.toLocaleString('en-US')+'</b> thẻ'+(L.length>shown?'<span class="sh">, đang hiện '+shown+'</span>':'');window.fsumU&&fsumU();window.colHook&&colHook();
+$('#cnt').innerHTML='<b>'+L.length.toLocaleString('en-US')+'</b> thẻ'+(L.length>shown?'<span class="sh">, đang hiện '+shown+'</span>':'');window.fsumU&&fsumU();window.colHook&&colHook();window.phPos&&phPos();
 $('#g').innerHTML=L.length?L.slice(0,shown).map(function(r){return card(r,T)}).join(''):'<div class="empty">Không có thẻ nào với bộ lọc này. Đổi mục “Hiện” sang “Tất cả thẻ” để xem hết.</div>';
 $('#more').style.display=L.length>shown?'block':'none'}
 function tc(n,m){return n==null?'–':(m?'≥':'')+n}
@@ -527,20 +528,22 @@ function rd(s,i){var r=s[i],pv=s[i-1],d=pv?(r[1]-pv[1])/pv[1]*100:null;
  return '<b>'+dm(r[0])+'</b><span style="color:var(--p)">'+yen(r[1])+(d!=null&&Math.abs(d)>=0.05?' <small class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%</small>':'')+'</span><span style="color:#6A4CE2">'+r[2]+' tin</span>'}
 function panel(id){var s=(H.c||{})[id]||[];if(s.length<2)return '<div class="nd">Chưa đủ dữ liệu (cần ít nhất 2 ngày).</div>';
  var f=s[0][1],l=s[s.length-1][1],p=(l-f)/f*100,cl=p>0.05?'up':p<-0.05?'dn':'';
- return '<div class="hs"><span>PSA10 · '+s.length+' ngày ('+dm(s[0][0])+' → '+dm(s[s.length-1][0])+')</span><b class="'+cl+'">'+(p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(1)+'%</b></div>'+
-  '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)+
-  '<div class="lg"><span><i style="background:var(--p)"></i>Giá PSA10 (trục trái)</span><span><i style="background:repeating-linear-gradient(90deg,#6A4CE2 0 4px,transparent 4px 7px)"></i>Số tin (trục phải)</span><span class="ht">Chạm vào biểu đồ để xem từng ngày</span></div>'}
+ return '<div class="rdo" data-rd="'+esc(id)+'">'+rd(s,s.length-1)+'</div>'+chart(s)+
+  '<div class="lg"><span><i style="background:var(--p)"></i>Giá PSA10 (trục trái)</span><span><i style="background:repeating-linear-gradient(90deg,#6A4CE2 0 4px,transparent 4px 7px)"></i>Số tin (trục phải)</span></div>'}
 function hover(svg,id,ev){var s=H.c[id],n=s.length,r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left,xv=px*vb.width/r.width;
  var L=+svg.dataset.l,R=+svg.dataset.r,i=Math.max(0,Math.min(n-1,Math.round((xv-L)/((vb.width-L-R)/(n-1)))));
  var X=L+i*(vb.width-L-R)/(n-1),vx=svg.querySelector('.vx');vx.setAttribute('x1',X);vx.setAttribute('x2',X);
  ['pp','cc'].forEach(function(c){var d=svg.querySelector('.'+c+'[data-i="'+i+'"]'),k=svg.querySelector('.'+c+'k');if(k){if(d){k.setAttribute('cx',d.getAttribute('cx'));k.setAttribute('cy',d.getAttribute('cy'))}else{k.setAttribute('cx',-9)}}});
  var o=svg.parentNode.querySelector('.rdo');if(o)o.innerHTML=rd(s,i)}
 function unhover(svg,id){var s=H.c[id];svg.querySelector('.vx').setAttribute('x1',-9);svg.querySelector('.vx').setAttribute('x2',-9);['ppk','cck'].forEach(function(c){var k=svg.querySelector('.'+c);if(k)k.setAttribute('cx',-9)});var o=svg.parentNode.querySelector('.rdo');if(o)o.innerHTML=rd(s,s.length-1)}
-function fill(id){var el=document.getElementById('php'+id);if(el)el.innerHTML=OP[id]?(H?panel(id):'<div class="nd">Đang tải…</div>'):''}
+function fill(id){var el=document.getElementById('php'+id);if(!el)return;el.innerHTML=OP[id]?(H?panel(id):'<div class="nd">Đang tải…</div>'):'';var b=document.querySelector('[data-ph="'+id+'"]');el.style.top=(innerWidth>=700&&b&&OP[id])?(b.offsetTop+b.offsetHeight)+'px':''}
+window.phPos=function(){Object.keys(OP).forEach(function(id){if(OP[id])fill(id)})};
 window.phBtn=function(r){if(r.p==null)return '';var id=String(r.id),op=!!OP[id];
  return '<button type="button" class="phb" data-ph="'+esc(id)+'" aria-expanded="'+op+'" aria-controls="php'+esc(id)+'">'+IC+'<span>Lịch sử giá PSA10</span>'+CV+'</button><div class="php" id="php'+esc(id)+'">'+(op?(H?panel(id):'<div class="nd">Đang tải…</div>'):'')+'</div>'};
-document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-ph]');if(!b)return;var id=b.dataset.ph;OP[id]=!OP[id];b.setAttribute('aria-expanded',OP[id]);fill(id);if(OP[id])load(function(){fill(id)})});
+document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-ph]');if(!b)return;var id=b.dataset.ph;if(innerWidth>=700&&!OP[id])Object.keys(OP).forEach(function(k){if(OP[k]&&k!==id){OP[k]=false;fill(k);var bb=document.querySelector('[data-ph="'+k+'"]');if(bb)bb.setAttribute('aria-expanded','false')}});OP[id]=!OP[id];b.setAttribute('aria-expanded',OP[id]);fill(id);if(OP[id])load(function(){fill(id)})});
 ['mousemove','touchstart','touchmove'].forEach(function(t){document.getElementById('g').addEventListener(t,function(e){var sv=e.target.closest&&e.target.closest('.php svg.ch2');if(!sv||!H)return;var id=sv.closest('.php').id.slice(3);hover(sv,id,e)},{passive:true})});
+document.addEventListener('click',function(e){if(innerWidth<700||e.target.closest('.php,.phb'))return;Object.keys(OP).forEach(function(id){if(OP[id]){OP[id]=false;fill(id);var b=document.querySelector('[data-ph="'+id+'"]');if(b)b.setAttribute('aria-expanded','false')}})});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;Object.keys(OP).forEach(function(id){if(OP[id]){OP[id]=false;fill(id);var b=document.querySelector('[data-ph="'+id+'"]');if(b)b.setAttribute('aria-expanded','false')}})});
 document.getElementById('g').addEventListener('mouseout',function(e){var sv=e.target.closest&&e.target.closest('.php svg.ch2');if(!sv||!H)return;if(e.relatedTarget&&sv.contains(e.relatedTarget))return;unhover(sv,sv.closest('.php').id.slice(3))});
 draw();
 })();
