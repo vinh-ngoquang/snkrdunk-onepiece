@@ -196,10 +196,26 @@ def lowest(pid, cond):
     lst = j.get("usedListings") or []
     if not lst:
         return None, 0
-    try:
-        cnt = int(j.get("listingCount") or 0)
-    except (TypeError, ValueError):
+    cnt = 0
+    for key in ("listingCount", "totalCount", "total", "count"):
+        try:
+            cnt = int(j.get(key) or 0)
+        except (TypeError, ValueError):
+            cnt = 0
+        if cnt:
+            break
+    if not cnt:
+        # Một số thẻ (chủ yếu Promo) API trả listingCount = 0 dù vẫn có tin rao:
+        # đếm trực tiếp bằng cách lấy danh sách (tối đa 5 trang x 100 tin).
         cnt = 0
+        for page in range(1, 6):
+            jj = get_json(f"/v2/products/SW---{pid}/used-listings",
+                          {"page": page, "perPage": 100, "condition": cond, "isOnlyOnSale": "true"})
+            got = len(jj.get("usedListings") or [])
+            cnt += got
+            if got < 100:
+                break
+        cnt = max(cnt, 1)
     return lst[0]["price"]["value"], cnt
 
 
