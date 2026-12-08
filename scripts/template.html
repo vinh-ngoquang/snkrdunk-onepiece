@@ -596,12 +596,7 @@ function fillV(){var box=document.getElementById('cvc');if(!box)return;
  show(n-1);
  function at(ev){var b=box.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev;show(Math.max(0,Math.min(n-1,Math.round((t.clientX-b.left)/b.width*(n-1)))))}
  box.onmousemove=at;box.ontouchstart=at;box.ontouchmove=at;box.onmouseleave=function(){show(n-1)};box.ontouchend=function(){setTimeout(function(){show(n-1)},1500)};
- var mv=G.map(function(g,j){var a=S[j][n-2],b=S[j][n-1];return {g:g,c:a&&b!=null?(b-a)/a*100:0}}).filter(function(x){return Math.abs(x.c)>=0.05});
- mv.sort(function(a,b){return b.c-a.c});var hm='';
- function cd(g){return esc(g.r&&g.r.cd?g.r.cd:'Thẻ '+g.id)+' <span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'A')+'</span>'}
- if(mv.length&&mv[0].c>0)hm+='<div><span>Tăng mạnh nhất</span><b>'+cd(mv[0].g)+'</b><em class="up">'+pct(mv[0].c)+'</em></div>';
- var lw=mv[mv.length-1];if(lw&&lw.c<0)hm+='<div><span>Giảm mạnh nhất</span><b>'+cd(lw.g)+'</b><em class="dn">'+pct(lw.c)+'</em></div>';
- document.getElementById('cmv').innerHTML=hm?hm:'<div><span>Hôm nay</span><b>Không thẻ nào đổi giá</b></div>'}
+}
 function drawCol(){
  document.getElementById('coln').textContent=C.reduce(function(a,e){return a+e.q},0);
  if(colv.hidden)return;
@@ -619,7 +614,7 @@ function drawCol(){
  var h='';
  if(C.length)h+='<div class="cval" id="cval"><div class="hv"><div><span class="hl">Giá trị hiện tại</span><b class="hb">'+yen(tv)+'</b></div><em id="vday"></em></div>'+
   '<div class="hs"><span>Vốn <b>'+(tc?yen(tc):'–')+'</b></span><span>Lãi / lỗ <b class="'+(pl>=0?'up':'dn')+'">'+(tc?sign(pl)+' ('+pct(pl/tc*100)+')':'–')+'</b></span><span><b>'+nq.toLocaleString('en-US')+'</b> thẻ · '+G.length+' mẫu'+(np?' · '+np+' chưa có giá':'')+'</span></div>'+
-  '<div class="cvh"><span>Theo ngày</span><b id="vrd"></b></div><div class="cvc" id="cvc"><div class="nd">Đang tải lịch sử giá…</div></div><div class="cvx" id="cvx"></div><div class="cmv" id="cmv"></div></div>';
+  '<div class="cvh"><span>Theo ngày</span><b id="vrd"></b></div><div class="cvc" id="cvc"><div class="nd">Đang tải lịch sử giá…</div></div><div class="cvx" id="cvx"></div></div>';
  h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
