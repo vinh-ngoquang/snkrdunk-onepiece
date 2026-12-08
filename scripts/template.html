@@ -540,6 +540,7 @@ window.phBtn=function(r){if(r.p==null)return '';var id=String(r.id),op=!!OP[id];
 document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-ph]');if(!b)return;var id=b.dataset.ph;OP[id]=!OP[id];b.setAttribute('aria-expanded',OP[id]);fill(id);if(OP[id])load(function(){fill(id)})});
 ['mousemove','touchstart','touchmove'].forEach(function(t){document.getElementById('g').addEventListener(t,function(e){var sv=e.target.closest&&e.target.closest('.php svg.ch2');if(!sv||!H)return;var id=sv.closest('.php').id.slice(3);hover(sv,id,e)},{passive:true})});
 document.getElementById('g').addEventListener('mouseout',function(e){var sv=e.target.closest&&e.target.closest('.php svg.ch2');if(!sv||!H)return;if(e.relatedTarget&&sv.contains(e.relatedTarget))return;unhover(sv,sv.closest('.php').id.slice(3))});
+draw();
 })();
 </script>
 </body></html>
