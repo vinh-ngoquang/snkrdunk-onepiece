@@ -1,6 +1,6 @@
 // Web app "Kho Báu": luôn lấy bản mới nhất khi có mạng, mất mạng thì dùng bản đã lưu lần trước.
-const CACHE = 'khobau-v2';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
+const CACHE = 'khobau-v3';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'kb-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
