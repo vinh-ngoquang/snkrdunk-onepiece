@@ -279,15 +279,36 @@ header{padding:12px 24px 0}
 .top{z-index:10}
 .wt{position:absolute;z-index:1;top:4px;right:0;font:700 11px var(--ui);padding:2px 8px;border-radius:99px;background:var(--band,#1A1612);color:var(--hi,#FFC93C);letter-spacing:.2px}
 .dl .vs{font-style:normal;font-size:11.5px;color:var(--faint);margin-left:4px}
+
+/* ===== Header v3 ===== */
+.top .in{max-width:1800px;padding:12px 24px;gap:10px;flex-wrap:nowrap;align-items:center}
+.top .brand{flex:none;margin-right:6px;gap:11px}
+.top .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.top .logo svg{width:26px;height:26px}
+.top h1{display:flex;flex-direction:column;gap:1px;margin:0;white-space:nowrap;line-height:1.15}
+.top h1 .t1{font:800 18px var(--ui);letter-spacing:-.2px;color:var(--btx)}
+.top h1 .t2{font:600 10.5px var(--ui);letter-spacing:.6px;color:var(--hi);opacity:.9}
+.top .search{flex:1;min-width:220px;margin:0 10px}
+.top .sbox{max-width:620px;margin:0 auto}
+.top .sbox input{height:42px;padding:0 84px 0 42px;font-size:14.5px;border-radius:12px;background:rgba(255,255,255,.97)}
+.top .upd{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:12px;color:var(--bmu);white-space:nowrap;flex:none}
+.top .upd b{font-size:12.5px;font-weight:700;color:var(--btx);font-variant-numeric:tabular-nums}
+.top .curt{height:38px;box-sizing:border-box;align-items:center;border-radius:10px}
+.top .curt button{height:30px;padding:0 10px}
+.top .btn{height:38px;box-sizing:border-box;padding:0 13px;border-radius:10px;font-size:13px;flex:none}
+.top .btn.pri{box-shadow:0 4px 14px rgba(255,201,60,.25)}
+@media(max-width:1250px){.top .in{flex-wrap:wrap;row-gap:10px}.top .brand{margin-right:auto}.top .search{order:5;flex-basis:100%;margin:0}.top .sbox{max-width:none}}
+@media(max-width:900px){.top .upd span{display:none}}
+@media(max-width:560px){.top .in{padding:10px 12px;gap:6px}.top .upd{display:none}.top .btn .bl{display:none}.top .btn{width:38px;padding:0;justify-content:center}.top h1 .t1{font-size:16px}.top h1 .t2{font-size:9.5px}.top .logo{width:34px;height:34px}.top .logo svg{width:22px;height:22px}.top .brand{gap:8px;min-width:0;flex:1 1 0}.top h1{white-space:normal;min-width:0}.top h1 .t1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h1 .t2{display:none}.top h1 .th{display:none}.top .curt button{padding:0 8px;min-width:30px}.top .vsep{display:none}.top .search{order:5;flex-basis:100%}}
 </style></head><body>
 <div class="top"><div class="in">
- <a class="brand" href="./"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5.5 18.4 16 16 26.5 13.6 16Z" fill="currentColor"/><path d="M16 5.5 18.4 16H13.6Z" fill="#E5383B"/></svg></span><h1>Bảng giá thẻ One Piece bản Nhật<small>SPC, Manga, Promo và Event Manga: Rank A ở Cardrush, SNKRDUNK so với PSA 10</small></h1></a>
+ <a class="brand" href="./"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5.5 18.4 16 16 26.5 13.6 16Z" fill="currentColor"/><path d="M16 5.5 18.4 16H13.6Z" fill="#E5383B"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
  <div class="search"><div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" autocomplete="off" aria-label="Tìm theo tên hoặc mã thẻ" placeholder="Tìm theo tên hoặc mã thẻ: luffy, hancock op07, nami manga"><button id="qx" type="button" aria-label="Xóa">×</button><button id="qdd" type="button" aria-label="Gợi ý tên" aria-expanded="false" aria-controls="qsug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul id="qsug" class="sug" role="listbox" hidden></ul></div></div>
- <div class="upd"><i class="dot" aria-hidden="true"></i><div><span>Cập nhật <b>__UPDATED__</b></span><span>1 USD = __RATE_TXT__ JPY</span></div></div>
+ <div class="upd" title="Giá cập nhật mỗi sáng"><i class="dot" aria-hidden="true"></i><span>Cập nhật</span><b>__UPDATED__</b></div>
  <div class="curt" role="group" aria-label="Hiện giá bằng"><button type="button" data-d="JPY" title="Hiện giá bằng yên">¥</button><button type="button" data-d="VND" title="Hiện giá bằng VNĐ">₫</button></div>
  <i class="vsep" aria-hidden="true"></i>
- <button class="btn" id="howbtn" type="button" aria-expanded="false" aria-controls="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Cách tính</button>
- <a class="btn pri" href="history.csv" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải CSV lịch sử</a>
+ <button class="btn" id="howbtn" type="button" aria-expanded="false" aria-controls="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="bl">Cách tính</span></button>
+ <a class="btn pri" href="history.csv" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="bl">Tải CSV lịch sử</span></a>
 </div></div>
 <nav class="tabs"><div class="tin" role="tablist"><button role="tab" id="tab-price" data-tab="price" aria-selected="true">Bảng giá</button><button role="tab" id="tab-col" data-tab="col" aria-selected="false">Bộ sưu tập <span class="n" id="coln">0</span></button></div></nav>
 <header>
