@@ -388,6 +388,7 @@ def write_history():
                 n += 1
     print(f"history.csv: {n} dòng")
     write_psa_hist()
+    write_a_hist()
 
 
 def write_psa_hist():
@@ -406,6 +407,30 @@ def write_psa_hist():
                 ser.setdefault(str(c["id"]), []).append([di, round(c["p"] * rate), c.get("pc") or 0])
     (SITE / "psa_hist.json").write_text(json.dumps({"d": days, "c": ser}, separators=(",", ":")), encoding="utf-8")
     print(f"psa_hist.json: {len(ser)} thẻ, {len(days)} ngày")
+
+
+def write_a_hist():
+    """site/a_hist.json: giá Raw A (¥) theo ngày của từng thẻ, cho biểu đồ giá trị bộ sưu tập.
+    Giá A = SNKR A, không có thì Cardrush A (giống trang). Chỉ ghi ngày giá đổi để file nhỏ:
+    {"d": [ngày...], "c": {id: [[chỉ số ngày, giá], ...]}}; trang tự giữ giá cũ cho các ngày ở giữa."""
+    days, ser, last = [], {}, {}
+    for snap in sorted(DATA.glob("20*.json")):
+        d = json.loads(snap.read_text(encoding="utf-8"))
+        rate = d.get("usd_jpy")
+        if not rate:
+            continue
+        di = len(days)
+        days.append(snap.stem)
+        for c in d["cards"]:
+            v = round(c["a"] * rate) if c.get("a") else (c.get("cr") if c.get("cr") is not None else None)
+            if v is None:
+                continue
+            k = str(c["id"])
+            if last.get(k) != v:
+                ser.setdefault(k, []).append([di, v])
+                last[k] = v
+    (SITE / "a_hist.json").write_text(json.dumps({"d": days, "c": ser}, separators=(",", ":")), encoding="utf-8")
+    print(f"a_hist.json: {len(ser)} thẻ, {len(days)} ngày")
 
 
 def build_site(cards, rate, now, save):
