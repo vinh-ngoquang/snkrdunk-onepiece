@@ -583,7 +583,7 @@ tab(t0);drawCol();
 var IC='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',CV='<svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function load(cb){if(H)return cb();if(W){W.push(cb);return}W=[cb];fetch('psa_hist.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){H=j}).catch(function(){H={d:[],c:{}}}).then(function(){var w=W;W=null;w.forEach(function(f){f()})})}
 function dm(i){var d=H.d[i]||'';return d.slice(8,10)+'/'+d.slice(5,7)}
-function kk(v){return DISP==='VND'?yen(v):'¥'+(v>=1e6?(v/1e6).toFixed(2)+'M':(v/1000).toFixed(1)+'k')}
+function kk(v){if(DISP==='VND'){var d=v*VND,a=Math.abs(d);return a>=1e9?(d/1e9).toFixed(2).replace('.',',')+'tỷ':a>=1e6?(d/1e6).toFixed(a>=1e8?0:a>=1e7?1:2).replace('.',',')+'tr':Math.round(d/1000)+'k'}return '¥'+(v>=1e6?(v/1e6).toFixed(2)+'M':(v/1000).toFixed(1)+'k')}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function chart(s){var Wd=320,L=46,R=30,T=8,Hp=140,B=20,Ht=T+Hp+B,n=s.length,x=function(i){return L+i*(Wd-L-R)/(n-1)};
  var cP=css('--p')||'#C21A30',cC='#6A4CE2',gr=css('--line')||'#e5e5e5',tx=css('--mut')||'#777',bg=css('--well')||'#f3f3f3',dot=n<=20?2.6:n<=45?1.6:0;
