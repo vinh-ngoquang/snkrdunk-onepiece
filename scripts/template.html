@@ -627,7 +627,7 @@ function drawCol(){
   var bu1=g.avg!=null?ky(g.avg):'–',nw1=each!=null?ky(each):'–',buT=g.qc?ky(g.cc):'–',nwT=g.v!=null?ky(g.v):'–',cr=g.pr&&g.pr.src==='Cardrush A';
   var pl=g.pl!=null?'<em class="'+(g.pl>=0?'up':'dn')+'">'+pct(g.pl/g.cc*100)+'</em>':'<em class="na">chưa có giá mua</em>';
   var top='<div class="rtop" data-gk="'+esc(g.key)+'" role="button" tabindex="0" aria-expanded="'+op+'">'+img+
-   '<div class="rid">'+code+'<span class="rsub"><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span>× '+g.q+(multi?' · '+g.lots.length+' lần mua':'')+'</span></div>'+
+   '<div class="rid">'+code+'<span class="rsub"><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span>× '+g.q+'</span></div>'+
    '<div class="rval"><b>'+nwT+'</b>'+pl+'</div>'+pen+'<span class="chev" aria-hidden="true">'+(op?'▴':'▾')+'</span></div>';
   if(!op)return '<div class="crow">'+top+'</div>';
   var tb='<table class="cmp"><tr><th></th><th>Lúc mua</th><th></th><th>Bây giờ'+(cr?' <i>(CR)</i>':'')+'</th></tr>'+
