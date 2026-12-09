@@ -46,3 +46,15 @@ jobs:
           git commit -m "Ảnh thẻ chính thức $(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" || { echo "Không có thay đổi"; exit 0; }
           git pull --rebase origin main
           git push
+      - name: Đẩy ảnh kiểm tra lên nhánh qa
+        if: always()
+        run: |
+          [ -f qa_official.jpg ] || exit 0
+          cp qa_official.jpg /tmp/qa_official.jpg
+          git checkout -q --orphan qa-tmp
+          git rm -rfq --cached . >/dev/null
+          git clean -fdxq -e qa_official.jpg >/dev/null || true
+          cp /tmp/qa_official.jpg .
+          git add qa_official.jpg
+          git commit -qm "QA ảnh thẻ chính thức"
+          git push -f origin HEAD:qa

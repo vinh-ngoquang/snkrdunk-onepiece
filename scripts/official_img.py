@@ -74,28 +74,47 @@ def variants(code):
     return ids
 
 
+def _run(vals, thr):
+    """Đoạn liên tiếp dài nhất có giá trị >= thr."""
+    best, cur, start = (0, 0), 0, 0
+    for k, v in enumerate(vals + [0]):
+        if v >= thr:
+            if cur == 0:
+                start = k
+            cur += 1
+        else:
+            if cur > best[1] - best[0]:
+                best = (start, start + cur)
+            cur = 0
+    return best
+
+
 def crop_card(im):
-    """Cắt phần lá thẻ khỏi ảnh SNKRDUNK (nền trong suốt hoặc nền trơn)."""
+    """Cắt đúng lá thẻ khỏi ảnh SNKRDUNK: nền trong suốt/nền trơn, bỏ cả huy hiệu tròn nhỏ đặt cạnh thẻ."""
     im = im.convert("RGBA")
+    w, h = im.size
     a = im.getchannel("A")
-    box = a.point(lambda v: 255 if v > 24 else 0).getbbox()
-    if box and (box[2] - box[0]) < im.width * 0.98:
-        return im.crop(box).convert("RGB")
-    rgb = im.convert("RGB")
-    bg = rgb.getpixel((2, 2))
-    diff = Image.eval(rgb, lambda v: v)  # bản sao
-    px = diff.load()
-    w, h = rgb.size
-    xs, ys = [], []
-    for y in range(0, h, 2):
-        for x in range(0, w, 2):
-            p = px[x, y]
-            if abs(p[0] - bg[0]) + abs(p[1] - bg[1]) + abs(p[2] - bg[2]) > 40:
-                xs.append(x)
-                ys.append(y)
-    if xs:
-        return rgb.crop((min(xs), min(ys), max(xs) + 1, max(ys) + 1))
-    return rgb
+    if a.getextrema()[0] > 200:  # không có nền trong suốt -> coi điểm khác màu góc là thẻ
+        rgb = im.convert("RGB")
+        bg = rgb.getpixel((2, 2))
+        a = rgb.point(lambda v: v).convert("L")
+        px, mp = rgb.load(), Image.new("L", (w, h))
+        mpx = mp.load()
+        for y in range(h):
+            for x in range(w):
+                p = px[x, y]
+                mpx[x, y] = 255 if abs(p[0] - bg[0]) + abs(p[1] - bg[1]) + abs(p[2] - bg[2]) > 40 else 0
+        a = mp
+    m = a.point(lambda v: 1 if v > 24 else 0)
+    d = list(m.getdata())
+    cols = [sum(d[y * w + x] for y in range(h)) for x in range(w)]
+    rows = [sum(d[y * w:(y + 1) * w]) for y in range(h)]
+    x0, x1 = _run(cols, max(cols) * 0.6)
+    y0, y1 = _run(rows, max(rows) * 0.6)
+    if x1 - x0 < 20 or y1 - y0 < 20:
+        return im.convert("RGB")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    return Image.alpha_composite(bg, im).convert("RGB").crop((x0, y0, x1, y1))
 
 
 def fp(im):
@@ -182,7 +201,8 @@ def main():
         if scores:
             s1, v1 = scores[0]
             s2 = scores[1][0] if len(scores) > 1 else -1
-            if s1 >= MIN_SIM and s1 - s2 >= MIN_GAP:
+            twin = len(scores) > 1 and sim(_off[v1][1], _off[scores[1][1]][1]) >= 0.97  # bản in lại cùng hình
+            if s1 >= MIN_SIM and (s1 - s2 >= MIN_GAP or twin):
                 best = v1
         if best:
             dst = IMG / f"{best}.webp"
