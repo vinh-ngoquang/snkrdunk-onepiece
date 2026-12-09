@@ -111,3 +111,6 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 ## 7. Lịch sử giá PSA10 trên thẻ
 - Mỗi lần dựng trang tạo `site/psa_hist.json` từ mọi snapshot `data/20*.json`: giá PSA10 thấp nhất (¥, theo tỷ giá ngày đó) và số tin PSA10 theo ngày. Bắt đầu từ 03/12/2026 (ngày đầu có snapshot).
 - Trang chỉ tải file này khi bấm nút "Lịch sử giá PSA10" trên thẻ. Biểu đồ 1 khung, 2 trục: giá PSA10 trục trái (đường liền), số tin trục phải (đường đứt); biên độ tối thiểu 8% giá / 6 tin để dao động nhỏ không bị phóng đại; không có bảng; chạm hoặc rê chuột vào biểu đồ để xem giá và số tin từng ngày.
+
+## Bộ không theo dõi
+- Thẻ **Manga** của Premium Booster "One Piece Card The Best" (PRB-01) bị loại khỏi bảng giá (yêu cầu 09/12/2026), hàm `excluded()` trong scripts/scrape.py. The Best vol.2 vẫn giữ.

@@ -129,7 +129,7 @@ def list_cards():
             if NON_JP.search(name):
                 continue
             g = classify(name)
-            if not g:
+            if not g or excluded(g, name):
                 continue
             m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
             if m:
@@ -144,7 +144,7 @@ def list_cards():
             prev = json.loads(snaps[-1].read_text(encoding="utf-8"))["cards"]
             kept = 0
             for c in prev:
-                if str(c["id"]) not in items:
+                if str(c["id"]) not in items and not excluded(c["g"], c["n"]):
                     items[str(c["id"])] = {"id": str(c["id"]), "g": c["g"], "n": c["n"], "img": c.get("img", "")}
                     kept += 1
             print(f"Giữ lại {kept} thẻ có trong bản lưu {snaps[-1].stem} nhưng hôm nay tìm kiếm không trả về")
@@ -462,7 +462,14 @@ def write_cr_hist():
     print(f"cr_hist.json: {len(ser)} thẻ, {len(days)} ngày")
 
 
+# Bộ không theo dõi (theo yêu cầu 09/12/2026): thẻ Manga của Premium Booster "One Piece Card The Best" (PRB-01).
+# The Best vol.2 vẫn giữ.
+def excluded(g, name):
+    return g == "Manga" and re.search(r"One Piece Card The Best(?!\s*vol)", name, re.I) is not None
+
+
 def build_site(cards, rate, now, save):
+    cards[:] = [c for c in cards if not excluded(c["g"], c["n"])]
     attach_psa(cards)
     import wt100
     wt100.attach(cards)
