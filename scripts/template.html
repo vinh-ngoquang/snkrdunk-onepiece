@@ -415,7 +415,6 @@ header{padding:12px 24px 0}
 body.colmode footer{display:none}
 .top .logo{background:#14213D!important;box-shadow:none!important}
 .rdo{flex-wrap:wrap;row-gap:0;column-gap:10px;line-height:1.35;align-content:flex-start}.rdo b,.rdo span{white-space:nowrap}
-.cb img.oi{width:100%;height:100%;object-fit:cover}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -457,9 +456,7 @@ body.colmode footer{display:none}
 </form></dialog>
 <input type="file" id="cimp" accept="application/json,.json" hidden>
 <footer>Nguồn: snkrdunk.com, cardrush-op.jp, psacard.com. Giá chỉ để tham khảo, có thể đổi trong ngày.</footer>
-<script>
-function IM(r){return r.oi?'img/'+r.oi+'.webp':r.img+'?size=m'}
-var D=__DATA__;
+<script>var D=__DATA__;
 var RATE=__RATE__,VND=__VND__;D.forEach(function(r){if(r.a!=null&&r.p!=null&&r.a>r.p){r.a=null;r.ac=0;r.nulled=true;}});
 function $(s){return document.querySelector(s)}var grp='all',shown=200;
 var DISP='JPY';try{DISP=localStorage.getItem('op_disp')==='VND'?'VND':'JPY'}catch(e){}
@@ -501,7 +498,7 @@ function dl(lab,b){if(pY==null||b==null)return '<div class="dl"><span>'+lab+'</s
 var pop;if(r.ptot){var g=r.p10/r.ptot,cl=g>=.8?'hi':g<.5?'lo':'mid';pop='<a class="pop '+cl+'" href="https://www.psacard.com'+esc(r.purl||'')+'" target="_blank" rel="noopener" title="'+esc(r.pset||'')+'"><div class="r"><span>PSA Pop</span><b>'+r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US')+'</b><em>'+(g*100).toFixed(1)+'%</em></div><div class="track"><i style="width:'+(g*100).toFixed(1)+'%"></i></div><div class="pset">'+esc(r.pset||'')+'</div></a>'}
 else pop='<div class="pop none"><div class="r"><span>PSA Pop</span><b>không tìm thấy</b><em></em></div><div class="track"></div><div class="pset">Chưa có trang tương ứng trên PSA</div></div>';
 var url='https://snkrdunk.com/en/trading-cards/'+r.id;
-return '<article class="c"><a class="ph" href="'+url+'" target="_blank" rel="noopener" aria-label="'+esc(r.t)+'"><span class="chip '+r.g.replace(/\s/g,'')+'">'+r.g+'</span>'+(r.wt?'<span class="wt" title="Hạng '+r.wt+' bình chọn nhân vật yêu thích ONE PIECE WORLD TOP 100 (2026): '+esc(r.wtn)+'">♥ #'+r.wt+'</span>':'')+'<span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(IM(r))+'"'+(r.oi?' class="oi"':'')+' alt="" onerror="this.outerHTML=\'<span class=noimg>Không tải được ảnh</span>\'"></span></a>'+
+return '<article class="c"><a class="ph" href="'+url+'" target="_blank" rel="noopener" aria-label="'+esc(r.t)+'"><span class="chip '+r.g.replace(/\s/g,'')+'">'+r.g+'</span>'+(r.wt?'<span class="wt" title="Hạng '+r.wt+' bình chọn nhân vật yêu thích ONE PIECE WORLD TOP 100 (2026): '+esc(r.wtn)+'">♥ #'+r.wt+'</span>':'')+'<span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onerror="this.outerHTML=\'<span class=noimg>Không tải được ảnh</span>\'"></span></a>'+
 '<a class="nm" href="'+url+'" target="_blank" rel="noopener" title="'+esc(r.n)+'"><div class="t">'+(r.cd?'<span class="code">'+hl(r.cd,T)+'</span>':'')+'<span class="ttl">'+hl(r.t,T)+'</span></div>'+(r.st?'<div class="set">'+hl(r.st,T)+'</div>':'')+'</a>'+
 '<div class="pr">'+CR+A+P+'</div><div class="dls">'+dl('PSA10 − SNKR A',aY)+dl('PSA10 − Cardrush A',r.cr)+tx(r)+'</div>'+pop+(window.phBtn?phBtn(r):'')+(window.addBtn?addBtn(r):'')+'</article>'}
 document.querySelectorAll('#grp button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#grp button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');grp=b.dataset.v;kp();draw(true)}});
@@ -625,7 +622,7 @@ function drawCol(){
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
  else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0],op=!!OPEN[g.key];
-  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(IM(r))+'" alt="">':'<span class="ni"></span>';
+  var img=r?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="">':'<span class="ni"></span>';
   var code='<span class="code" title="'+esc(r?r.t:'')+'">'+esc(r&&r.cd?r.cd:(r?r.t:'Thẻ '+g.id))+'</span>';
   var PEN='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 11.5V13h1.5L12 5.5 10.5 4 3 11.5zM11.2 3.3l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   var pen=multi?'<button class="pen" type="button" data-op="'+esc(g.key)+'" title="Sửa: chọn lần mua cần sửa" aria-label="Sửa">'+PEN+'</button>':'<button class="pen" type="button" data-ed="'+esc(e0.u)+'" title="Sửa" aria-label="Sửa">'+PEN+'</button>';

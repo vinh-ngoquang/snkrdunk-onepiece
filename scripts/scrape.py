@@ -469,14 +469,7 @@ def build_site(cards, rate, now, save):
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 
-    # Ảnh nét từ trang chính thức (scripts/official_img.py) — chỉ gắn vào trang, không lưu vào snapshot
-    oi_map = {}
-    mp_file = DATA / "official_img.json"
-    if mp_file.exists():
-        oi_map = {k: v["o"] for k, v in json.loads(mp_file.read_text(encoding="utf-8")).items()
-                  if v.get("o") and (ROOT / "img" / f"{v['o']}.webp").exists()}
-    page_cards = [dict(c, oi=oi_map[str(c["id"])]) if str(c["id"]) in oi_map else c for c in cards]
-    data_js = json.dumps(page_cards, ensure_ascii=False).replace("<", "\\x3c")
+    data_js = json.dumps(cards, ensure_ascii=False).replace("<", "\\x3c")
     html = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
     html = (html.replace("__DATA__", data_js)
                 .replace("__RATE_TXT__", f"{rate:,.2f}".replace(",", " ").replace(".", ","))
@@ -490,10 +483,6 @@ def build_site(cards, rate, now, save):
     for f in (ROOT / "static").glob("*"):
         if f.is_file():
             shutil.copy2(f, SITE / f.name)
-    if (ROOT / "img").is_dir():
-        (SITE / "img").mkdir(exist_ok=True)
-        for f in set(oi_map.values()):
-            shutil.copy2(ROOT / "img" / f"{f}.webp", SITE / "img" / f"{f}.webp")
 
     snapshot = {"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
