@@ -415,6 +415,22 @@ header{padding:12px 24px 0}
 body.colmode footer{display:none}
 .top .logo{background:#14213D!important;box-shadow:none!important}
 .rdo{flex-wrap:wrap;row-gap:0;column-gap:10px;line-height:1.35;align-content:flex-start}.rdo b,.rdo span{white-space:nowrap}
+
+/* ảnh chào hàng */
+.sov{position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.sbx{background:var(--sleeve);border-radius:16px;max-width:760px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.shd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sbd{overflow:auto;padding:14px 16px}
+.sbd>img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.sbd .nd{padding:40px 0;text-align:center;color:var(--mut)}
+.sac{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.cbtn.pri{background:var(--ink);color:var(--sleeve);border-color:var(--ink);text-decoration:none}
+a.cbtn{text-decoration:none;display:inline-flex;align-items:center}
+.snote{font-size:13px;color:var(--mut);margin:0 0 10px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;font-size:13px}
+.sgrid .sim{display:block;aspect-ratio:63/88;overflow:hidden;border-radius:6px;position:relative;margin-bottom:6px}
+.sgrid .sim img{position:absolute;width:166%;left:-33%;top:-12%}
+.sgrid b{display:block}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -600,6 +616,42 @@ function fillV(){var box=document.getElementById('cvc');if(!box)return;
  var pin=n-1;function idx(ev){var b=box.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev;return Math.max(0,Math.min(n-1,Math.round((t.clientX-b.left)/b.width*(n-1))))}
  box.onmousemove=function(ev){show(idx(ev))};box.onclick=function(ev){pin=idx(ev);show(pin)};box.ontouchstart=box.ontouchmove=function(ev){pin=idx(ev);show(pin)};box.onmouseleave=function(){show(pin)};
 }
+
+/* ===== Ảnh chào hàng từ bộ sưu tập ===== */
+function loadCors(u){return new Promise(function(res,rej){var i=new Image();i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.onload=function(){res(i)};i.onerror=function(){rej(new Error('img'))};i.src=u+(u.indexOf('?')<0?'?':'&')+'cors=1'})}
+function cardBox(im){var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0);
+ var d=x.getImageData(0,0,w,h).data,cols=new Array(w).fill(0),rows=new Array(h).fill(0);
+ for(var y=0;y<h;y++)for(var i=0;i<w;i++)if(d[(y*w+i)*4+3]>24){cols[i]++;rows[y]++}
+ function run(a){var m=Math.max.apply(0,a)*0.6,b=[0,0],s=0,n=0;for(var k=0;k<=a.length;k++){if(k<a.length&&a[k]>=m){if(!n)s=k;n++}else{if(n>b[1]-b[0])b=[s,s+n];n=0}}return b}
+ var X=run(cols),Y=run(rows);if(X[1]-X[0]<20||Y[1]-Y[0]<20)return [0,0,w,h];return [X[0],Y[0],X[1]-X[0],Y[1]-Y[0]]}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function sellDraw(list,ims){var n=list.length,cols=n<=1?1:n<=4?2:n<=9?3:4,W=1080,P=48,GAP=24,cw=(W-2*P-(cols-1)*GAP)/cols,ch=cw*88/63,IH=cols>=4?70:80,rows=Math.ceil(n/cols),HD=170,FT=80;
+ var H=HD+P+rows*(ch+IH)+(rows-1)*GAP+FT,c=document.createElement('canvas');c.width=W;c.height=Math.round(H);var x=c.getContext('2d'),UI='Manrope, system-ui, sans-serif',NUM='Inter, Manrope, sans-serif';
+ x.fillStyle='#F3F1EC';x.fillRect(0,0,W,H);x.fillStyle='#1A1612';x.fillRect(0,0,W,HD);
+ rr(x,P,52,66,66,16);x.fillStyle='#14213D';x.fill();
+ x.save();x.translate(P+33,85);x.scale(0.62,0.62);x.beginPath();x.moveTo(0,-38);x.bezierCurveTo(3,-12,12,-3,38,0);x.bezierCurveTo(12,3,3,12,0,38);x.bezierCurveTo(-3,12,-12,3,-38,0);x.bezierCurveTo(-12,-3,-3,-12,0,-38);x.closePath();x.fillStyle='#F2B632';x.fill();x.restore();
+ var nq=list.reduce(function(a,g){return a+g.q},0),dt=new Date();
+ x.fillStyle='#F6EEDF';x.font='800 40px '+UI;x.textBaseline='alphabetic';x.fillText('Bộ sưu tập thẻ One Piece',P+88,90);
+ x.fillStyle='#C9BFAE';x.font='500 22px '+UI;x.fillText('Bản Nhật · '+nq+' thẻ · '+n+' mẫu · '+('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear(),P+88,124);
+ list.forEach(function(g,k){var cx=P+(k%cols)*(cw+GAP),cy=HD+P+Math.floor(k/cols)*(ch+IH+GAP),im=ims[k],b=cardBox(im);
+  x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=18;x.shadowOffsetY=6;rr(x,cx,cy,cw,ch,cw*0.045);x.fillStyle='#fff';x.fill();x.restore();
+  x.save();rr(x,cx,cy,cw,ch,cw*0.045);x.clip();x.drawImage(im,b[0],b[1],b[2],b[3],cx,cy,cw,ch);x.restore();
+  var code=g.r&&g.r.cd?g.r.cd:(g.r?g.r.t:''),fs=cols>=4?19:22,y0=cy+ch+16;
+  x.font='800 '+fs+'px '+NUM;var tw=x.measureText(code).width;rr(x,cx,y0,tw+20,fs+14,8);x.fillStyle='#1A1612';x.fill();x.fillStyle='#fff';x.fillText(code,cx+10,y0+fs+3);
+  var lb=g.k==='P10'?'PSA 10':'Raw A',col=g.k==='P10'?'#C21A30':'#2456B8',y1=y0+fs+22;
+  x.font='800 '+(fs-3)+'px '+UI;var lw=x.measureText(lb).width;rr(x,cx,y1,lw+16,fs+6,7);x.fillStyle=col+'1F';x.fill();x.fillStyle=col;x.fillText(lb,cx+8,y1+fs-1);
+  x.fillStyle='#1A1612';x.font='800 '+(fs+2)+'px '+NUM;x.fillText('× '+g.q,cx+lw+28,y1+fs)});
+ x.fillStyle='#8A8172';x.font='600 20px '+UI;x.textAlign='center';x.fillText('Kho Báu · giá thẻ One Piece bản Nhật',W/2,H-34);
+ return c}
+function sellImg(G){var list=(G||[]).filter(function(g){return g.r&&g.r.img}).slice().sort(function(a,b){return (b.v||0)-(a.v||0)});if(!list.length)return;
+ var ov=document.createElement('div');ov.className='sov';ov.innerHTML='<div class="sbx"><div class="shd"><b>Ảnh chào hàng</b><button type="button" class="cbtn" data-x>Đóng</button></div><div class="sbd"><div class="nd">Đang tạo ảnh…</div></div></div>';
+ document.body.appendChild(ov);var bd=ov.querySelector('.sbd');function close(){ov.remove()}ov.querySelector('[data-x]').onclick=close;ov.onclick=function(e){if(e.target===ov)close()};
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all(list.map(function(g){return loadCors(g.r.img+'?size=m')}))}).then(function(ims){
+  var cv=sellDraw(list,ims);return new Promise(function(res,rej){try{cv.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png')}catch(e){rej(e)}})}).then(function(b){
+  var u=URL.createObjectURL(b),f=new File([b],'bo-suu-tap-one-piece.png',{type:'image/png'}),sh=navigator.canShare&&navigator.canShare({files:[f]});
+  bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';
+  var sb=bd.querySelector('[data-s]');if(sb)sb.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}).catch(function(){
+  bd.innerHTML='<p class="snote">Không tạo được file ảnh tự động từ ảnh SNKRDUNK. Anh chụp màn hình khung dưới để gửi.</p><div class="sgrid">'+list.map(function(g){return '<div><span class="sim"><img referrerpolicy="no-referrer" src="'+esc(g.r.img)+'?size=m" alt=""></span><b>'+esc(g.r.cd||g.r.t)+'</b><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span> × '+g.q+'</div>'}).join('')+'</div>'})}
 function drawCol(){
  document.getElementById('coln').textContent=C.reduce(function(a,e){return a+e.q},0);
  if(colv.hidden)return;
@@ -618,7 +670,7 @@ function drawCol(){
  if(C.length)h+='<div class="cval" id="cval"><div class="hv"><div><span class="hl">Giá trị hiện tại</span><b class="hb">'+yen(tv)+'</b></div></div>'+
   '<div class="hs"><span>Vốn <b>'+(tc?yen(tc):'–')+'</b></span><span>Lãi / lỗ <b class="'+(pl>=0?'up':'dn')+'">'+(tc?sign(pl)+' ('+pct(pl/tc*100)+')':'–')+'</b></span><span><b>'+nq.toLocaleString('en-US')+'</b> thẻ · '+G.length+' mẫu'+(np?' · '+np+' chưa có giá':'')+'</span></div>'+
   '<div class="cvh"><span>Theo ngày</span><b id="vrd"></b></div><div class="cvc" id="cvc"><div class="nd">Đang tải lịch sử giá…</div></div><div class="cvx" id="cvx"></div></div>';
- h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
+ h+='<div class="ctool"><select id="csort" aria-label="Sắp xếp bộ sưu tập"><option value="val">Giá trị cao nhất</option><option value="pl">Lãi nhiều nhất</option><option value="plp">Lãi % cao nhất</option><option value="chg">Tăng giá nhiều nhất từ lúc thêm</option><option value="new">Mới thêm</option></select><span class="sp"></span><button class="cbtn" id="csell" type="button">Ảnh chào hàng</button><button class="cbtn" id="cexp" type="button">Xuất file</button><button class="cbtn" id="cimpb" type="button">Nhập file</button></div>';
  if(!C.length)h+='<div class="cempty"><b>Bộ sưu tập đang trống</b>Vào tab Bảng giá, bấm “＋ Thêm vào bộ sưu tập” dưới thẻ bạn có. Giá trị sẽ tự cập nhật mỗi sáng theo giá mới.</div>';
  else if(!shown.length)h+='<div class="cempty">Không có thẻ nào trong bộ sưu tập khớp với từ khoá tìm kiếm.</div>';
  else h+='<div class="clist">'+shown.map(function(g){var r=g.r,each=g.each,multi=g.lots.length>1,e0=g.lots[0],op=!!OPEN[g.key];
@@ -641,6 +693,7 @@ function drawCol(){
 
  colv.innerHTML=h;
  var cs=document.getElementById('csort');cs.value=sortK;cs.onchange=function(){sortK=cs.value;drawCol()};
+ document.getElementById('csell').onclick=function(){sellImg(LG)};
  document.getElementById('cexp').onclick=function(){var blob=new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),items:C},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bo-suu-tap-onepiece-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
  document.getElementById('cimpb').onclick=function(){document.getElementById('cimp').click()};
  colv.querySelectorAll('[data-gk]').forEach(function(b){b.onclick=function(){OPEN[b.dataset.gk]=!OPEN[b.dataset.gk];drawCol()};b.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();b.onclick()}}});
