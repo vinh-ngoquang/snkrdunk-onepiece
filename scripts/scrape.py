@@ -490,6 +490,8 @@ def build_site(cards, rate, now, save):
     for f in (ROOT / "static").glob("*"):
         if f.is_file():
             shutil.copy2(f, SITE / f.name)
+    if (ROOT / "thumbs").is_dir():
+        shutil.copytree(ROOT / "thumbs", SITE / "thumbs", dirs_exist_ok=True)
 
     snapshot = {"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")

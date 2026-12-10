@@ -618,7 +618,7 @@ function fillV(){var box=document.getElementById('cvc');if(!box)return;
 }
 
 /* ===== Ảnh chào hàng từ bộ sưu tập ===== */
-function loadCors(u){return new Promise(function(res,rej){var i=new Image();i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.onload=function(){res(i)};i.onerror=function(){rej(new Error('img'))};i.src=u+(u.indexOf('?')<0?'?':'&')+'cors=1'})}
+function loadCors(u){return new Promise(function(res){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=u})}
 function cardBox(im){var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0);
  var d=x.getImageData(0,0,w,h).data,cols=new Array(w).fill(0),rows=new Array(h).fill(0);
  for(var y=0;y<h;y++)for(var i=0;i<w;i++)if(d[(y*w+i)*4+3]>24){cols[i]++;rows[y]++}
@@ -633,9 +633,9 @@ function sellDraw(list,ims){var n=list.length,cols=n<=1?1:n<=4?2:n<=9?3:4,W=1080
  var nq=list.reduce(function(a,g){return a+g.q},0),dt=new Date();
  x.fillStyle='#F6EEDF';x.font='800 40px '+UI;x.textBaseline='alphabetic';x.fillText('Bộ sưu tập thẻ One Piece',P+88,90);
  x.fillStyle='#C9BFAE';x.font='500 22px '+UI;x.fillText('Bản Nhật · '+nq+' thẻ · '+n+' mẫu · '+('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear(),P+88,124);
- list.forEach(function(g,k){var cx=P+(k%cols)*(cw+GAP),cy=HD+P+Math.floor(k/cols)*(ch+IH+GAP),im=ims[k],b=cardBox(im);
+ list.forEach(function(g,k){var cx=P+(k%cols)*(cw+GAP),cy=HD+P+Math.floor(k/cols)*(ch+IH+GAP),im=ims[k],b=im?cardBox(im):null;
   x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=18;x.shadowOffsetY=6;rr(x,cx,cy,cw,ch,cw*0.045);x.fillStyle='#fff';x.fill();x.restore();
-  x.save();rr(x,cx,cy,cw,ch,cw*0.045);x.clip();x.drawImage(im,b[0],b[1],b[2],b[3],cx,cy,cw,ch);x.restore();
+  x.save();rr(x,cx,cy,cw,ch,cw*0.045);x.clip();if(im)x.drawImage(im,b[0],b[1],b[2],b[3],cx,cy,cw,ch);else{x.fillStyle='#E4DFD5';x.fillRect(cx,cy,cw,ch)}x.restore();
   var code=g.r&&g.r.cd?g.r.cd:(g.r?g.r.t:''),fs=cols>=4?19:22,y0=cy+ch+16;
   x.font='800 '+fs+'px '+NUM;var tw=x.measureText(code).width;rr(x,cx,y0,tw+20,fs+14,8);x.fillStyle='#1A1612';x.fill();x.fillStyle='#fff';x.fillText(code,cx+10,y0+fs+3);
   var lb=g.k==='P10'?'PSA 10':'Raw A',col=g.k==='P10'?'#C21A30':'#2456B8',y1=y0+fs+22;
@@ -646,7 +646,7 @@ function sellDraw(list,ims){var n=list.length,cols=n<=1?1:n<=4?2:n<=9?3:4,W=1080
 function sellImg(G){var list=(G||[]).filter(function(g){return g.r&&g.r.img}).slice().sort(function(a,b){return (b.v||0)-(a.v||0)});if(!list.length)return;
  var ov=document.createElement('div');ov.className='sov';ov.innerHTML='<div class="sbx"><div class="shd"><b>Ảnh chào hàng</b><button type="button" class="cbtn" data-x>Đóng</button></div><div class="sbd"><div class="nd">Đang tạo ảnh…</div></div></div>';
  document.body.appendChild(ov);var bd=ov.querySelector('.sbd');function close(){ov.remove()}ov.querySelector('[data-x]').onclick=close;ov.onclick=function(e){if(e.target===ov)close()};
- (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all(list.map(function(g){return loadCors(g.r.img+'?size=m')}))}).then(function(ims){
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all(list.map(function(g){return loadCors('thumbs/'+g.id+'.webp')}))}).then(function(ims){if(!ims.some(Boolean))throw new Error('none');
   var cv=sellDraw(list,ims);return new Promise(function(res,rej){try{cv.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png')}catch(e){rej(e)}})}).then(function(b){
   var u=URL.createObjectURL(b),f=new File([b],'bo-suu-tap-one-piece.png',{type:'image/png'}),sh=navigator.canShare&&navigator.canShare({files:[f]});
   bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';

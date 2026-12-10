@@ -64,6 +64,12 @@ jobs:
         if: steps.chk.outputs.skip != 'true'
         run: pip install requests pillow
 
+      - name: Ảnh thu nhỏ cho nút Ảnh chào hàng
+        if: steps.chk.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python scripts/thumbs.py
+
       - name: Lấy giá và dựng trang
         if: steps.chk.outputs.skip != 'true'
         run: python scripts/scrape.py
@@ -80,7 +86,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add data/ thumbs/
           git commit -m "Dữ liệu $(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" || echo "Không có thay đổi"
           git pull --rebase -X theirs origin main || true
           git push || echo "Không đẩy được snapshot, vẫn tiếp tục đăng trang"
