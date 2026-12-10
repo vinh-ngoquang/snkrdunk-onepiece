@@ -625,7 +625,7 @@ function cardBox(im){var w=im.naturalWidth,h=im.naturalHeight,c=document.createE
  function run(a){var m=Math.max.apply(0,a)*0.6,b=[0,0],s=0,n=0;for(var k=0;k<=a.length;k++){if(k<a.length&&a[k]>=m){if(!n)s=k;n++}else{if(n>b[1]-b[0])b=[s,s+n];n=0}}return b}
  var X=run(cols),Y=run(rows);if(X[1]-X[0]<20||Y[1]-Y[0]<20)return [0,0,w,h];return [X[0],Y[0],X[1]-X[0],Y[1]-Y[0]]}
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
-function sellDraw(list,ims){var n=list.length,cols=Math.min(6,n),P=48,GAP=24,cw=264,W=Math.round(2*P+cols*cw+(cols-1)*GAP),ch=cw*88/63,IH=84,rows=Math.ceil(n/cols),HD=0,FT=P-GAP+8;
+function sellDraw(list,ims){var n=list.length,cols=Math.min(6,n),P=48,GAP=24,cw=264,W=Math.round(2*P+cols*cw+(cols-1)*GAP),ch=cw*88/63,IH=56,rows=Math.ceil(n/cols),HD=0,FT=P-GAP+8;
  var H=HD+P+rows*(ch+IH)+(rows-1)*GAP+FT,c=document.createElement('canvas');c.width=W;c.height=Math.round(H);var x=c.getContext('2d'),UI='Manrope, system-ui, sans-serif',NUM='Inter, Manrope, sans-serif';
  x.fillStyle='#F3F1EC';x.fillRect(0,0,W,H);
  list.forEach(function(g,k){var cx=P+(k%cols)*(cw+GAP),cy=HD+P+Math.floor(k/cols)*(ch+IH+GAP),im=ims[k],b=im?cardBox(im):null;
@@ -633,9 +633,8 @@ function sellDraw(list,ims){var n=list.length,cols=Math.min(6,n),P=48,GAP=24,cw=
   x.save();rr(x,cx,cy,cw,ch,cw*0.045);x.clip();if(im)x.drawImage(im,b[0],b[1],b[2],b[3],cx,cy,cw,ch);else{x.fillStyle='#E4DFD5';x.fillRect(cx,cy,cw,ch)}x.restore();
   var code=g.r&&g.r.cd?g.r.cd:(g.r?g.r.t:''),fs=24,y0=cy+ch+16;
   x.font='800 '+fs+'px '+NUM;var tw=x.measureText(code).width;rr(x,cx,y0,tw+20,fs+14,8);x.fillStyle='#1A1612';x.fill();x.fillStyle='#fff';x.fillText(code,cx+10,y0+fs+3);
-  var lb=g.k==='P10'?'PSA 10':'Raw A',col=g.k==='P10'?'#C21A30':'#2456B8',y1=y0+fs+22;
-  x.font='800 '+(fs-3)+'px '+UI;var lw=x.measureText(lb).width;rr(x,cx,y1,lw+16,fs+6,7);x.fillStyle=col+'1F';x.fill();x.fillStyle=col;x.fillText(lb,cx+8,y1+fs-1);
-  x.fillStyle='#1A1612';x.font='800 '+(fs+2)+'px '+NUM;x.fillText('× '+g.q,cx+lw+28,y1+fs)});
+  var xx=cx+tw+34;if(g.k!=='P10'){x.font='800 '+(fs-3)+'px '+UI;var lw=x.measureText('Raw A').width;rr(x,xx,y0+4,lw+16,fs+6,7);x.fillStyle='#2456B81F';x.fill();x.fillStyle='#2456B8';x.fillText('Raw A',xx+8,y0+fs+3);xx+=lw+30}
+  if(g.q>1){x.fillStyle='#1A1612';x.font='800 '+(fs+2)+'px '+NUM;x.fillText('× '+g.q,xx,y0+fs+4)}});
  return c}
 function sellImg(G){var list=(G||[]).filter(function(g){return g.r&&g.r.img}).slice().sort(function(a,b){return (b.v||0)-(a.v||0)});if(!list.length)return;
  var ov=document.createElement('div');ov.className='sov';ov.innerHTML='<div class="sbx"><div class="shd"><b>Ảnh chào hàng</b><button type="button" class="cbtn" data-x>Đóng</button></div><div class="sbd"><div class="nd">Đang tạo ảnh…</div></div></div>';
