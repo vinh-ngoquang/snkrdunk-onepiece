@@ -462,6 +462,16 @@ a.cbtn{text-decoration:none;display:inline-flex;align-items:center}
 .gbx .gst{font-size:12.5px;color:var(--bad);margin-top:8px}.gbx .gst:empty{display:none}
 .gbx.dnt img{display:block;width:100%;max-width:260px;margin:0 auto 16px;border-radius:12px;border:1px solid var(--line)}
 .gbx.dnt{max-height:94vh;overflow:auto}
+.spk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13.5px;color:var(--mut)}.spk b{color:var(--ink)}
+.spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.spk+.spg~.sac{position:sticky;bottom:-14px;background:var(--sleeve);padding:10px 0 4px;margin-top:10px;border-top:1px solid var(--line)}
+.spc{font-size:11.5px!important;padding:5px 5px 6px!important}.spc i{top:8px!important;right:8px!important;width:20px!important;height:20px!important}
+.spc{position:relative;border:2px solid transparent;border-radius:10px;background:var(--well);padding:6px 6px 8px;cursor:pointer;font:600 12.5px var(--num);color:var(--ink);text-align:left}
+.spc .sim{display:block;aspect-ratio:63/88;overflow:hidden;border-radius:6px;position:relative;margin-bottom:6px;opacity:.45;transition:opacity .15s}
+.spc .sim img{position:absolute;width:172%;left:-36%;top:-10%}
+.spc i{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);color:transparent;display:grid;place-items:center;font-style:normal;font-size:13px;border:1.5px solid var(--faint)}
+.spc.on{border-color:var(--ink);background:var(--sleeve)}.spc.on .sim{opacity:1}.spc.on i{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sac .cbtn[disabled]{opacity:.45;cursor:not-allowed}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -668,16 +678,25 @@ function sellDraw(list,ims){var n=list.length,cols=Math.min(6,n),P=48,GAP=24,cw=
   var xx=cx+tw+34;if(g.k!=='P10'){x.font='800 '+(fs-3)+'px '+UI;var lw=x.measureText('Raw A').width;rr(x,xx,y0+4,lw+16,fs+6,7);x.fillStyle='#2456B81F';x.fill();x.fillStyle='#2456B8';x.fillText('Raw A',xx+8,y0+fs+3);xx+=lw+30}
   if(g.q>1){x.fillStyle='#1A1612';x.font='800 '+(fs+2)+'px '+NUM;x.fillText('× '+g.q,xx,y0+fs+4)}});
  return c}
-function sellImg(G){var list=(G||[]).filter(function(g){return g.r&&g.r.img}).slice().sort(function(a,b){return (b.v||0)-(a.v||0)});if(!list.length)return;
- var ov=document.createElement('div');ov.className='sov';ov.innerHTML='<div class="sbx"><div class="shd"><b>Ảnh chào hàng</b><button type="button" class="cbtn" data-x>Đóng</button></div><div class="sbd"><div class="nd">Đang tạo ảnh…</div></div></div>';
+function sellImg(G){var all=(G||[]).filter(function(g){return g.r&&g.r.img}).slice().sort(function(a,b){return (b.v||0)-(a.v||0)});if(!all.length)return;var list=all;
+ var ov=document.createElement('div');ov.className='sov';ov.innerHTML='<div class="sbx"><div class="shd"><b>Ảnh chào hàng</b><button type="button" class="cbtn" data-x>Đóng</button></div><div class="sbd"></div></div>';
  document.body.appendChild(ov);var bd=ov.querySelector('.sbd');function close(){ov.remove()}ov.querySelector('[data-x]').onclick=close;ov.onclick=function(e){if(e.target===ov)close()};
+ var SEL={};try{(JSON.parse(localStorage.getItem('op_sell')||'[]')).forEach(function(k){SEL[k]=1})}catch(e){}
+ function pick(){var n=all.filter(function(g){return SEL[g.key]}).length;
+  bd.innerHTML='<div class="spk"><span>Chọn thẻ muốn chào hàng · <b>'+n+'</b>/'+all.length+'</span><button type="button" class="cbtn" data-all>'+(n===all.length?'Bỏ chọn hết':'Chọn tất cả')+'</button></div><div class="spg">'+all.map(function(g){return '<button type="button" class="spc'+(SEL[g.key]?' on':'')+'" data-k="'+esc(g.key)+'" aria-pressed="'+(SEL[g.key]?'true':'false')+'"><span class="sim"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(g.r.img)+'?size=m" alt=""></span><i aria-hidden="true">✓</i><b>'+esc(g.r.cd||g.r.t)+'</b>'+(g.q>1?' × '+g.q:'')+'</button>'}).join('')+'</div><div class="sac"><button type="button" class="cbtn pri" data-mk'+(n?'':' disabled')+'>Tạo ảnh'+(n?' ('+n+' thẻ)':'')+'</button></div>';
+  bd.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(SEL[k])delete SEL[k];else SEL[k]=1;keep();pick()}});
+  bd.querySelector('[data-all]').onclick=function(){if(n===all.length)SEL={};else all.forEach(function(g){SEL[g.key]=1});keep();pick()};
+  bd.querySelector('[data-mk]').onclick=function(){list=all.filter(function(g){return SEL[g.key]});if(list.length)make()}}
+ function keep(){try{localStorage.setItem('op_sell',JSON.stringify(Object.keys(SEL)))}catch(e){}}
+ pick();
+ function make(){bd.innerHTML='<div class="nd">Đang tạo ảnh…</div>';
  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all(list.map(function(g){return loadCors('thumbs/'+g.id+'.webp')}))}).then(function(ims){if(!ims.some(Boolean))throw new Error('none');
   var cv=sellDraw(list,ims);return new Promise(function(res,rej){try{cv.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png')}catch(e){rej(e)}})}).then(function(b){
   var u=URL.createObjectURL(b),f=new File([b],'bo-suu-tap-one-piece.png',{type:'image/png'}),sh=navigator.canShare&&navigator.canShare({files:[f]});
-  bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';
-  var sb=bd.querySelector('[data-s]');if(sb)sb.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}).catch(function(){
+  bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<button type="button" class="cbtn" data-bk>Chọn lại</button><a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';
+  var sb=bd.querySelector('[data-s]');if(sb)sb.onclick=function(){navigator.share({files:[f]}).catch(function(){})};bd.querySelector('[data-bk]').onclick=pick}).catch(function(){
   bd.innerHTML='<p class="snote">Không tạo được file ảnh tự động từ ảnh SNKRDUNK. Anh chụp màn hình khung dưới để gửi.</p><div class="sgrid">'+list.map(function(g){return '<div><span class="sim"><img referrerpolicy="no-referrer" src="'+esc(g.r.img)+'?size=m" alt=""></span><b>'+esc(g.r.cd||g.r.t)+'</b><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span> × '+g.q+'</div>'}).join('')+'</div>'})}
-window.colApi={redraw:function(){drawCol()},get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}};
+window.colApi={redraw:function(){drawCol()},get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}}};
 function drawCol(){
  var gate=window.KB&&!window.KB.signed;document.getElementById('coln').textContent=gate?0:C.reduce(function(a,e){return a+e.q},0);
  if(colv.hidden)return;
