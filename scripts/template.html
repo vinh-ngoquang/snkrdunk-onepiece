@@ -696,7 +696,8 @@ function sellImg(G){var all=(G||[]).filter(function(g){return g.r&&g.r.img}).sli
   bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<button type="button" class="cbtn" data-bk>Chọn lại</button><a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';
   var sb=bd.querySelector('[data-s]');if(sb)sb.onclick=function(){navigator.share({files:[f]}).catch(function(){})};bd.querySelector('[data-bk]').onclick=pick}).catch(function(){
   bd.innerHTML='<p class="snote">Không tạo được file ảnh tự động từ ảnh SNKRDUNK. Anh chụp màn hình khung dưới để gửi.</p><div class="sgrid">'+list.map(function(g){return '<div><span class="sim"><img referrerpolicy="no-referrer" src="'+esc(g.r.img)+'?size=m" alt=""></span><b>'+esc(g.r.cd||g.r.t)+'</b><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span> × '+g.q+'</div>'}).join('')+'</div>'})}
-window.colApi={redraw:function(){drawCol()},get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}}};
+}
+window.colApi={redraw:function(){drawCol()},get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}};
 function drawCol(){
  var gate=window.KB&&!window.KB.signed;document.getElementById('coln').textContent=gate?0:C.reduce(function(a,e){return a+e.q},0);
  if(colv.hidden)return;
@@ -864,31 +865,25 @@ function clean(a){return JSON.parse(JSON.stringify(a||[]))}
 function hh(a){var t=JSON.stringify(a||[]),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
 function setRev(r,items){lastRev=r;try{localStorage.setItem('op_rev',String(r));if(items)localStorage.setItem('op_hash',hh(items))}catch(e){}}
 function synced(){try{return localStorage.getItem('op_hash')}catch(e){return null}}
-function push(items){if(!user)return;items=clean(items);var r=Date.now();setRev(r,items);st='Đang lưu…';render();
- ref().set({items:items,rev:r,updated:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){st='Đã đồng bộ '+t(r);render()}).catch(function(e){st='Chưa lưu được lên tài khoản ('+(e.code||'lỗi')+'). Dữ liệu vẫn còn trên máy này.';render()})}
-window.cloudPush=function(items){if(!user||applying)return;clearTimeout(pushT);var c=JSON.parse(JSON.stringify(items));pushT=setTimeout(function(){push(c)},600)};
-function listen(){if(unsub)unsub();unsub=ref().onSnapshot(function(d){if(d.metadata.hasPendingWrites||!d.exists)return;var x=d.data();if(!x||!(x.rev>lastRev))return;
- applying=true;window.colApi.set(x.items||[]);applying=false;setRev(x.rev,x.items||[]);st='Đã đồng bộ '+t(x.rev);render()},function(e){st='Mất kết nối đồng bộ ('+(e.code||'lỗi')+')';render()})}
 var pend=null;
-function start(){st='Đang tải dữ liệu tài khoản…';render();ref().get().then(function(d){var loc=clean(window.colApi.get()),x=d.exists?d.data():null,rem=x&&x.items||[];
- if(!rem.length&&!loc.length){setRev(0);st='Chưa có thẻ nào';listen();render();return}
- if(!rem.length){push(loc);listen();return}
- if(!loc.length||same(loc,rem)||synced()===hh(loc)){applying=true;window.colApi.set(rem);applying=false;setRev(x.rev||0,rem);st='Đã đồng bộ '+t(x.rev||Date.now());listen();render();return}
- if(lastRev&&x.rev===lastRev){push(loc);listen();return}
- pend={loc:loc,rem:rem,rev:x.rev};render()}).catch(function(e){st='Không đọc được dữ liệu tài khoản ('+(e.code||'lỗi')+')';render()})}
-function refresh(){if(!user||pend)return;ref().get({source:'server'}).then(function(d){if(!d.exists)return;var x=d.data();if(!(x.rev>lastRev))return;var loc=clean(window.colApi.get());
- if(synced()===hh(loc)){applying=true;window.colApi.set(x.items||[]);applying=false;setRev(x.rev,x.items||[]);st='Đã đồng bộ '+t(x.rev);render()}else{pend={loc:loc,rem:x.items||[],rev:x.rev};render()}}).catch(function(){})}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refresh()});addEventListener('pageshow',function(e){if(e.persisted)refresh()});
-function choose(k){var p=pend;pend=null;if(!p)return;var out=k==='rem'?p.rem:k==='loc'?p.loc:(function(){var m={},o=[];p.rem.concat(p.loc).forEach(function(e){var key=e.u||JSON.stringify(e);if(!m[key]){m[key]=1;o.push(e)}});return o})();
- applying=true;window.colApi.set(out);applying=false;if(k==='rem'){setRev(p.rev,out);st='Đã đồng bộ '+t(p.rev);render()}else push(out);listen()}
+function apply(items,rev){applying=true;try{window.colApi.set(clean(items))}catch(e){}finally{applying=false}setRev(rev,items);st='Đã đồng bộ '+t(Date.now());render()}
+function push(items){if(!user)return;items=clean(items);var r=Date.now()+'-'+Math.random().toString(36).slice(2,8);setRev(r,items);st='Đang lưu…';render();
+ ref().set({items:items,rev:r,updated:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){st='Đã đồng bộ '+t(Date.now());render()}).catch(function(e){st='Chưa lưu được lên tài khoản ('+(e.code||'lỗi')+'). Dữ liệu vẫn còn trên máy này.';render()})}
+window.cloudPush=function(items){if(!user||applying)return;clearTimeout(pushT);var c=clean(items);pushT=setTimeout(function(){push(c)},400)};
+function take(d){if(!d.exists)return false;var x=d.data();if(!x||String(x.rev)===String(lastRev))return true;apply(x.items||[],x.rev);return true}
+function listen(){if(unsub)unsub();unsub=ref().onSnapshot(function(d){if(d.metadata.hasPendingWrites)return;take(d)},function(e){st='Mất kết nối đồng bộ ('+(e.code||'lỗi')+')';render()})}
+function start(){st='Đang tải dữ liệu tài khoản…';render();ref().get({source:'server'}).then(function(d){var x=d.exists?d.data():null,loc=clean(window.colApi.get());
+ if(x&&(x.items||[]).length){apply(x.items,x.rev)}else if(loc.length){push(loc)}else{st='Chưa có thẻ nào';render()}listen()}).catch(function(e){st='Không đọc được dữ liệu tài khoản ('+(e.code||'lỗi')+')';render()})}
+function refresh(){if(!user)return;ref().get({source:'server'}).then(take).catch(function(){})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refresh()});addEventListener('pageshow',function(e){if(e.persisted)refresh()});addEventListener('online',refresh);
 function login(){st='';boot().then(function(){var pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
  return auth.signInWithPopup(pv).catch(function(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(pv);if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){st='Đăng nhập lỗi: '+(e.code||e.message);render()}})}).catch(function(){st='Không tải được thư viện đăng nhập. Kiểm tra mạng rồi thử lại.';render()})}
 function icon(){var bad=!!pend||/lỗi|Chưa lưu|Mất kết nối|Không /.test(st);btn.classList.toggle('warn',bad);btn.innerHTML=user&&user.photoURL?'<img src="'+esc2(user.photoURL)+'" alt="" referrerpolicy="no-referrer">':(user?'<span class="av">'+esc2((user.displayName||user.email||'?')[0])+'</span>':PERSON);btn.classList.toggle('in',!!user)}
 function render(){icon();if(mdl){var g=mdl.querySelector('[data-gs]');if(g)g.textContent=/lỗi|Không /.test(st)?st:''}
  if(pend){openP(true);box.innerHTML='<div class="acc warn"><div class="am"><b>Dữ liệu khác nhau</b><span>Máy này có '+n(pend.loc)+' thẻ, tài khoản có '+n(pend.rem)+' thẻ. Chọn cách giữ:</span></div><div class="ab"><button type="button" class="cbtn pri" data-c="mrg">Gộp cả hai</button><button type="button" class="cbtn" data-c="rem">Dùng bản tài khoản</button><button type="button" class="cbtn" data-c="loc">Dùng bản máy này</button></div></div>';
   box.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){choose(b.dataset.c)}});return}
- if(user){box.innerHTML='<div class="acc">'+(user.photoURL?'<img src="'+esc2(user.photoURL)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc2((user.displayName||user.email||'?')[0])+'</span>')+'<div class="am"><b>'+esc2(user.displayName||user.email)+'</b><span>'+esc2(st||'Đồng bộ bằng tài khoản Google')+'</span></div><button type="button" class="cbtn" data-o>Đăng xuất</button></div>';
-  box.querySelector('[data-o]').onclick=function(){auth.signOut()};return}
+ if(user){box.innerHTML='<div class="acc">'+(user.photoURL?'<img src="'+esc2(user.photoURL)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc2((user.displayName||user.email||'?')[0])+'</span>')+'<div class="am"><b>'+esc2(user.displayName||user.email)+'</b><span>'+esc2(st||'Đồng bộ bằng tài khoản Google')+'</span></div><button type="button" class="cbtn" data-r>Đồng bộ ngay</button><button type="button" class="cbtn" data-o>Đăng xuất</button></div>';
+  box.querySelector('[data-o]').onclick=function(){auth.signOut()};box.querySelector('[data-r]').onclick=function(){st='Đang kiểm tra…';render();refresh();setTimeout(function(){if(st==='Đang kiểm tra…'){st='Đã là bản mới nhất · '+t(Date.now());render()}},1500)};return}
  box.innerHTML='<div class="acc"><div class="am"><b>Đồng bộ bộ sưu tập</b><span>'+esc2(st||'Đăng nhập Google để dùng chung bộ sưu tập trên điện thoại, máy tính và app.')+'</span></div><button type="button" class="cbtn pri gbtn" data-i><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.7H9v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.2c-.8.5-1.8.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9v2.3A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.9 10.7a5.4 5.4 0 0 1 0-3.4V5H.9a9 9 0 0 0 0 8l3-2.3z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 .9 5l3 2.3C4.6 5.2 6.6 3.6 9 3.6z"/></svg>Đăng nhập Google</button></div>';
  box.querySelector('[data-i]').onclick=login}
 render();
