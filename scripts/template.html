@@ -452,6 +452,8 @@ a.cbtn{text-decoration:none;display:inline-flex;align-items:center}
 .acc .am b{font-size:13.5px}.acc .am span{font-size:12.5px;color:var(--mut)}
 .acc .ab{display:flex;gap:8px;flex-wrap:wrap}
 .gbtn{display:inline-flex;align-items:center;gap:8px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important}
+.cgate{background:var(--sleeve);border:1px solid var(--line);border-radius:14px;padding:28px 20px;text-align:center;max-width:460px;margin:10px auto}
+.cgate b{font-size:16px}.cgate p{color:var(--mut);font-size:13.5px;margin:6px 0 14px}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -578,7 +580,7 @@ function price(r,k){if(!r)return null;if(k==='P10')return r.p?{v:r.p*RATE,src:'S
 function mine(id){return C.filter(function(e){return e.id===String(id)})}
 window.addBtn=function(r){var m=mine(r.id);var q=m.reduce(function(a,e){return a+e.q},0);
  return '<button type="button" class="addc'+(q?' has':'')+'" data-add="'+esc(r.id)+'">'+(q?'✓ Có '+q+' thẻ trong bộ sưu tập · Thêm':'＋ Thêm vào bộ sưu tập')+'</button>'};
-document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b)openDlg(b.dataset.add,null)});
+document.getElementById('g').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b)return;if(window.KB&&!window.KB.signed){window.KB.ask('Đăng nhập Google để thêm thẻ vào bộ sưu tập.');return}openDlg(b.dataset.add,null)});
 var dlg=document.getElementById('cdlg'),cur=null,kSel='P10',cSel='JPY';try{cSel=localStorage.getItem('op_cur')||'JPY'}catch(e){}
 function vnd(v){return Math.round(v).toLocaleString('vi-VN')+'₫'}
 function num(t){var d=String(t).replace(/[^\d]/g,'');return d===''?null:+d}
@@ -667,10 +669,11 @@ function sellImg(G){var list=(G||[]).filter(function(g){return g.r&&g.r.img}).sl
   bd.innerHTML='<img src="'+u+'" alt="Ảnh chào hàng bộ sưu tập"><div class="sac">'+(sh?'<button type="button" class="cbtn pri" data-s>Chia sẻ</button>':'')+'<a class="cbtn'+(sh?'':' pri')+'" href="'+u+'" download="bo-suu-tap-one-piece.png">Tải ảnh</a></div>';
   var sb=bd.querySelector('[data-s]');if(sb)sb.onclick=function(){navigator.share({files:[f]}).catch(function(){})}}).catch(function(){
   bd.innerHTML='<p class="snote">Không tạo được file ảnh tự động từ ảnh SNKRDUNK. Anh chụp màn hình khung dưới để gửi.</p><div class="sgrid">'+list.map(function(g){return '<div><span class="sim"><img referrerpolicy="no-referrer" src="'+esc(g.r.img)+'?size=m" alt=""></span><b>'+esc(g.r.cd||g.r.t)+'</b><span class="gd '+g.k+'">'+(g.k==='P10'?'PSA 10':'Raw A')+'</span> × '+g.q+'</div>'}).join('')+'</div>'})}
-window.colApi={get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}};
+window.colApi={redraw:function(){drawCol()},get:function(){return C},set:function(a){C=a;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){};drawCol();if(typeof draw==='function')try{draw()}catch(e){}}};
 function drawCol(){
- document.getElementById('coln').textContent=C.reduce(function(a,e){return a+e.q},0);
+ var gate=window.KB&&!window.KB.signed;document.getElementById('coln').textContent=gate?0:C.reduce(function(a,e){return a+e.q},0);
  if(colv.hidden)return;
+ if(gate){colv.innerHTML='<div class="cgate"><b>Đăng nhập để dùng Bộ sưu tập</b><p>Bộ sưu tập được lưu theo tài khoản Google, dùng chung trên điện thoại, máy tính và app.</p><button type="button" class="cbtn pri" id="cglog">Đăng nhập Google</button></div>';document.getElementById('cglog').onclick=function(e){e.stopPropagation();window.KB.ask('')};return}
  var T=terms();
  var rows=C.map(function(e){var r=BY[e.id],pr=price(r,e.k);var v=pr?pr.v*e.q:null;return {e:e,r:r,pr:pr,v:v,cost:e.b!=null?costY(e)*e.q:null}});
  var tv=0,tc=0,tvc=0,np=0,nq=0,ch0=0,ch1=0;
@@ -800,6 +803,8 @@ draw();
 (function(){
 var FBC=__FIREBASE__,V='10.12.2',box=document.getElementById('acct'),btn=document.getElementById('accb'),PERSON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.3 3.9-5 7.2-5s6 1.7 7.2 5"/></svg>';
 if(!FBC||!box)return;box.parentNode.hidden=false;
+var was0='';try{was0=localStorage.getItem('op_fb')||''}catch(e){}
+window.KB={signed:!!was0,ask:function(m){st=m||'';render();setTimeout(function(){openP(true)},0);quiet()}};if(window.colApi)window.colApi.redraw();
 function openP(o){box.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false')}
 btn.onclick=function(e){e.stopPropagation();openP(box.hidden);if(!box.hidden)quiet()};
 box.addEventListener('click',function(e){e.stopPropagation()});
@@ -809,7 +814,7 @@ try{lastRev=+localStorage.getItem('op_rev')||0}catch(e){}
 function js(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function boot(){if(ready)return ready;ready=js('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js').then(function(){return Promise.all(['auth','firestore'].map(function(m){return js('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'-compat.js')}))}).then(function(){
  app=firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();
- auth.onAuthStateChanged(function(u){user=u;try{localStorage.setItem('op_fb',u?'1':'')}catch(e){}if(u)start();else{if(unsub)unsub();unsub=null;render()}});
+ auth.onAuthStateChanged(function(u){user=u;window.KB.signed=!!u;if(window.colApi)window.colApi.redraw();if(u)openP(false);try{localStorage.setItem('op_fb',u?'1':'')}catch(e){}if(u)start();else{if(unsub)unsub();unsub=null;render()}});
  return auth.getRedirectResult().catch(function(e){st='Đăng nhập lỗi: '+(e.code||e.message);render()})});ready.catch(function(){ready=null});return ready}
 function ref(){return db.collection('users').doc(user.uid)}
 function t(d){d=new Date(d);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
