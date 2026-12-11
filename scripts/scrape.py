@@ -482,6 +482,8 @@ def build_site(cards, rate, now, save):
                 .replace("__RATE_TXT__", f"{rate:,.2f}".replace(",", " ").replace(".", ","))
                 .replace("__RATE__", str(rate))
                 .replace("__VND__", str(jpy_vnd()))
+                .replace("__FIREBASE__", (ROOT / "firebase.json").read_text(encoding="utf-8").strip()
+                         if (ROOT / "firebase.json").exists() else "null")
                 .replace("__UPDATED_DATE__", now.strftime("%d/%m/%Y"))
                 .replace("__UPDATED__", now.strftime("%H:%M %d/%m/%Y"))
                 .replace("__BUILD__", str(int(time.time()))))
