@@ -37,10 +37,10 @@ MANGA_RE = re.compile(r"Manga Alt Art|Comic Parallel", re.I)
 REGULAR_SET = re.compile(
     r"^(Booster Pack|Extra Booster|Premium Booster|Starter Deck|Start Deck|Start Dacks|"
     r"Ultimate Deck|Ultra Deck|Family Deck|Booster|Deck)\b", re.I)
-PROMO_HINT = re.compile(r"Promotional Card|\[P-\d+|\bP-\d{3}\b", re.I)
+PROMO_HINT = re.compile(r"Promotional Card|\[P-\d+|\bP-\d{3}\b|Storage Box Set", re.I)
 # Từ khóa phụ để bắt thẻ promo nằm ngoài giới hạn phân trang của tìm kiếm tổng
 EXTRA_KEYWORDS = [
-    "spc", "Manga Alt Art", "Comic Parallel", "Promotional Card", "souvenir", "Prize",
+    "Storage Box Set", "spc", "Manga Alt Art", "Comic Parallel", "Promotional Card", "souvenir", "Prize",
     "Campaign", "Jump", "Victory", "Winner", "Tournament", "Event", "Flagship",
     "Championship", "Champion Ship", "Premium Card Collection", "Promotion", "Anniversary",
     "Battle", "Collection", "Set", "Pack", "Gift", "Benefits", "Meetup", "Trophy",
@@ -305,6 +305,23 @@ def main():
         build_site(cards, snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=True)
         print(f"Đã thêm {len(new)} thẻ Event Manga vào {latest.name}")
         return
+    if os.environ.get("ADD_NEW") == "1":
+        # Chỉ thêm thẻ mới (theo quy tắc nhóm hiện tại) vào bản dữ liệu mới nhất, không tải lại giá thẻ cũ
+        latest = sorted(DATA.glob("20*.json"))[-1]
+        snap = json.loads(latest.read_text(encoding="utf-8"))
+        old = snap["cards"]
+        have = {str(c["id"]) for c in old}
+        new = [c for c in list_cards() if str(c["id"]) not in have]
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            new = list(ex.map(add_prices, new))
+        remove_us_surcharge(new)
+        import cardrush, snkr_trades
+        cardrush.attach(new)
+        snkr_trades.attach(new)
+        cards = sorted(old + new, key=lambda c: int(c["id"]))
+        build_site(cards, snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=True)
+        print(f"Đã thêm {len(new)} thẻ mới vào {latest.name}: " + "; ".join(c["n"][:60] for c in new[:30]))
+        return
     cards = list_cards()
     if len(cards) < 50:
         sys.exit(f"Chỉ lấy được {len(cards)} thẻ – có thể SNKRDUNK chặn, dừng để giữ trang cũ.")
@@ -466,7 +483,7 @@ def write_cr_hist():
 # Bộ không theo dõi (theo yêu cầu 09/12/2026): thẻ Manga của Premium Booster "One Piece Card The Best" (PRB-01).
 # The Best vol.2 vẫn giữ.
 def excluded(g, name):
-    return g == "Manga" and re.search(r"One Piece Card The Best(?!\s*vol)", name, re.I) is not None
+    return g == "Manga" and re.search(r"One Piece Card The Best(?!\s*(vol|Storage))", name, re.I) is not None
 
 
 def write_pop_hist():

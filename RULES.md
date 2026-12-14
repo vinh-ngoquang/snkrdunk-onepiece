@@ -114,3 +114,4 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 
 ## Bộ không theo dõi
 - Thẻ **Manga** của Premium Booster "One Piece Card The Best" (PRB-01) bị loại khỏi bảng giá (yêu cầu 09/12/2026), hàm `excluded()` trong scripts/scrape.py. The Best vol.2 vẫn giữ.
+- Thẻ của Premium Booster "One Piece Card The Best Storage Box Set" (vd. Boa Hancock SR-P ST17-004) xếp vào nhóm **Promo** (thêm 14/12/2026, PROMO_HINT + từ khóa tìm "Storage Box Set").
