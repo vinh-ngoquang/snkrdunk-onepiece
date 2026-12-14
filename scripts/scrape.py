@@ -390,6 +390,7 @@ def write_history():
     write_psa_hist()
     write_a_hist()
     write_cr_hist()
+    write_pop_hist()
 
 
 def write_psa_hist():
@@ -466,6 +467,27 @@ def write_cr_hist():
 # The Best vol.2 vẫn giữ.
 def excluded(g, name):
     return g == "Manga" and re.search(r"One Piece Card The Best(?!\s*vol)", name, re.I) is not None
+
+
+def write_pop_hist():
+    """data/pop_hist.json: Pop PSA (PSA10, tổng) theo từng lần lấy hằng tuần, cho biểu đồ Pop theo tuần.
+    {"d": [ngày lấy...], "c": {id: [[chỉ số ngày, PSA10, tổng], ...]}}; thêm một mốc mỗi khi psa_pop.json có ngày lấy mới."""
+    src = DATA / "psa_pop.json"
+    if not src.exists():
+        return
+    pop = json.loads(src.read_text(encoding="utf-8"))
+    f = pop.get("fetched")
+    hp = DATA / "pop_hist.json"
+    h = json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {"d": [], "c": {}}
+    if f and f not in h["d"]:
+        h["d"].append(f)
+        di = len(h["d"]) - 1
+        for k, v in pop["cards"].items():
+            if v.get("tot"):
+                h["c"].setdefault(k, []).append([di, v["g10"], v["tot"]])
+        hp.write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
+        print(f"pop_hist.json: thêm mốc {f}")
+    (SITE / "pop_hist.json").write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
 
 
 def build_site(cards, rate, now, save):
