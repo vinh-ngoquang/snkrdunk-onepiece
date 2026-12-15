@@ -484,6 +484,8 @@ a.cbtn{text-decoration:none;display:inline-flex;align-items:center}
 .pph .pv{font:600 10.5px var(--num);fill:var(--mut)}.pph .pv.l{fill:#1D7A4C;font-weight:800}.pph .pd{font:500 10px var(--num);fill:var(--faint)}
 .phd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}.phd b{font:700 12px var(--num);color:var(--ink)}.phd b.up{color:#1D7A4C}
 .pnd{font-size:12.5px;color:var(--mut);padding:4px 0 6px}
+.gbx.dnt .dsep{font-size:12.5px;color:var(--mut);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.gbx.dnt img{max-width:200px;margin-bottom:8px}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1">Bảng giá <span class="th">thẻ </span>One Piece</span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -853,7 +855,7 @@ function gateOpen(m){gateClose();mdl=document.createElement('div');mdl.className
 window.KB={signed:!!was0,ask:function(m,cb){after=cb||null;gateOpen(m)}};
 function dlCsv(){var t=document.createElement('a');t.href='history.csv';t.download='history.csv';document.body.appendChild(t);t.click();t.remove()}
 function donate(){gateClose();mdl=document.createElement('div');mdl.className='gov';
- mdl.innerHTML='<div class="gbx dnt" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Mời mình một ly cà phê ☕</h2><p>Mình làm bảng giá này lúc rảnh và cập nhật mỗi sáng. Nếu thấy có ích, bạn có thể ủng hộ qua mã QR bên dưới. Cần file CSV lịch sử giá thì cứ nhắn mình qua Zalo nhé!</p><img src="qr-ung-ho.jpg" alt="Mã QR chuyển khoản ủng hộ, VietQR"><a class="cbtn pri zlo" href="https://zalo.me/0941602015" target="_blank" rel="noopener">Nhắn Zalo cho mình</a><button type="button" class="cbtn gskip" data-gx>Để sau</button></div>';
+ mdl.innerHTML='<div class="gbx dnt" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">File CSV lịch sử giá</h2><p>Bạn nhắn mình qua Zalo để nhận file nhé.</p><a class="cbtn pri zlo" href="https://zalo.me/0941602015" target="_blank" rel="noopener">Nhắn Zalo nhận file</a><div class="dsep">Nếu thấy bảng giá hữu ích, bạn có thể ủng hộ để web được duy trì.</div><img src="qr-ung-ho.jpg" alt="Mã QR chuyển khoản ủng hộ, VietQR"><button type="button" class="cbtn gskip" data-gx>Đóng</button></div>';
  document.body.appendChild(mdl);mdl.onclick=function(e){if(e.target===mdl)gateClose()};mdl.querySelector('[data-gx]').onclick=gateClose;}
 (function(){var a=document.getElementById('csvdl');if(!a)return;a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
  if(window.KB.signed){donate();return}window.KB.ask('Đăng nhập Google để tải file CSV lịch sử giá.',donate)})})();if(window.colApi)window.colApi.redraw();
