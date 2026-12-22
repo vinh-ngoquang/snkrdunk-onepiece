@@ -12,7 +12,7 @@ WT100 = [
     (3, "Sanji", r"\bSanji\b"),
     (4, "Nami", r"(?<![\w-])Nami\b"),
     (5, "Trafalgar Law", r"\bTrafalg[ae]r\b|\bLaw\b"),
-    (6, "Nico Robin", r"\bRobin\b|M(?:is)?s[ .]*All ?Sunday"),
+    (6, "Nico Robin", r"\bRobin\b|M(?:is)?s[ .]*All[ -]?Sunday"),
     (7, "Portgas D. Ace", r"\bAce\b"),
     (8, "Shanks", r"\bShanks\b"),
     (9, "Dracule Mihawk", r"\bMihawk\b"),
@@ -25,7 +25,7 @@ WT100 = [
     (16, "Carrot", r"\bCarrot\b"),
     (17, "Rocks D. Xebec", r"\bXebec\b|\bRocks\b"),
     (18, "Yamato", r"\bYamato\b"),
-    (19, "Usopp", r"\bUsopp\b|\bSogeking\b"),
+    (19, "Usopp", r"\bUsopp\b|\bSogeking\b|\bUso-?Hachi\b"),
     (20, "Loki", r"\bLoki\b"),
     (21, "Charlotte Cracker", r"\bCracker\b"),
     (22, "Donquixote Doflamingo", r"\bDoflamingo\b"),
@@ -58,7 +58,7 @@ WT100 = [
     (49, "Enel", r"\bEne(?:l|ru)\b"),
     (50, "Vegapunk Lilith", r"\bLilith\b"),
     (51, "Charlotte Perospero", r"\bPerospero\b"),
-    (52, "Killer", r"\bKiller\b"),
+    (52, "Killer", r"\bKiller\b|\bKamazo\b"),
     (53, "Imu", r"\bImu\b"),
     (54, "Sakazuki", r"\bSakazuki\b|\bAkainu\b"),
     (55, "Kuro", r"\bKuro\b"),
@@ -89,7 +89,7 @@ WT100 = [
     (80, "Monet", r"\bMonet\b"),
     (81, "Kung-Fu Dugong", r"Kung.?Fu Dugong"),
     (82, "Vinsmoke Reiju", r"\bReiju\b"),
-    (83, "Kikunojo", r"\bKikunojo\b"),
+    (83, "Kikunojo", r"\bKikunojo\b|\bO-?kiku\b"),
     (84, "Kawamatsu", r"\bKawamatsu\b"),
     (85, "Kozuki Oden", r"\bOden\b"),
     (86, "Pell", r"\bPell\b"),
@@ -105,9 +105,12 @@ WT100 = [
     (96, "Shachi", r"\bShachi\b"),
     (97, "Marguerite", r"\bMarguerite\b"),
     (98, "Gaimon", r"\bGaimon\b"),
-    (99, "Stussy", r"\bStussy\b"),
+    (99, "Stussy", r"(?<!Buckingham )\bStussy\b"),
     (100, "Emporio Ivankov", r"\bIvankov\b"),
 ]
+# sửa theo id thẻ: tên SNKRDUNK để trống hoặc dùng bí danh chung của nhiều người
+NAME_FIX = {"676015": "Lilith"}   # SNKRDUNK không ghi tên (リリス OP07-111)
+RANK_FIX = {"891287": 14}         # Lucy OP15-002 là Sabo (Quân cách mạng)
 _RX = [(r, n, re.compile(p, re.I)) for r, n, p in WT100]
 # phần tên nhân vật = trước độ hiếm (L, C, UC, R, SR, SEC, P, SP...), trước mã thẻ "[" và trước ":"/"("
 _CUT = re.compile(r"\s(?:L|C|UC|R|SR|SEC|P|SP|SPC|TR)(?:-[A-Z]+)?(?=\s|\(|\[|$)|\s*\[|\s*\(|\s:|:\s")
@@ -130,8 +133,15 @@ def rank(name):
 
 def attach(cards):
     hit = 0
+    names = {r: n for r, n, _ in WT100}
     for c in cards:
+        fix = NAME_FIX.get(str(c["id"]))
+        if fix and fix not in c["n"]:
+            c["n"] = f"{fix} {c['n'].strip()}"
         r, n = rank(c["n"])
+        if str(c["id"]) in RANK_FIX:
+            r = RANK_FIX[str(c["id"])]
+            n = names[r]
         c["wt"], c["wtn"] = r, n
         hit += r is not None
     print(f"WT100: {hit}/{len(cards)} thẻ có nhân vật trong top 100")

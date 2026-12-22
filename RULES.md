@@ -85,9 +85,9 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 
 ## 4. Hạng nhân vật yêu thích (WT100)
 
-- Nguồn: bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2, kết quả công bố 23/08/2026 (1,567 nhân vật). Danh sách 100 hạng và cách nhận tên nằm trong `scripts/wt100.py`.
+- Nguồn: bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2, kết quả công bố 23/08/2026 (1,567 nhân vật), đã đối chiếu lại đủ 100 hạng ngày 22/12/2026. Danh sách 100 hạng và cách nhận tên nằm trong `scripts/wt100.py`.
 - Chỉ đọc phần tên nhân vật của thẻ (trước độ hiếm, mã thẻ, dấu ":" hoặc "("), không đọc tên sự kiện. Thẻ nhiều nhân vật (vd "Ace & Sabo & Luffy") lấy hạng cao nhất.
-- Tên viết khác: Jimbei/Jimbe = Jinbe, Brooke = Brook, Ms. Wednesday = Vivi, Ms. All Sunday = Robin, Sogeking = Usopp, Eneru = Enel, King = Alber, Coby = Koby, Luffy Taro = Luffy. O-Nami không tính là Nami.
+- Tên viết khác: Jimbei/Jimbe = Jinbe, Brooke = Brook, Ms. Wednesday = Vivi, Ms. All Sunday = Robin, Sogeking = Usopp, Eneru = Enel, King = Alber, Coby = Koby, Luffy Taro = Luffy, Ms. All-Sunday = Robin, Uso-Hachi = Usopp, Okiku = Kikunojo, Kamazo = Killer. Lucy OP15-002 = Sabo (theo id). Miss Buckingham Stussy là người khác, không tính là Stussy. O-Nami không tính là Nami.
 - Dash: nhãn "♥ #hạng" trên ảnh, ô lọc "Nhân vật" (Top 10/30/100), sắp xếp "Hạng yêu thích nhân vật". history.csv có thêm 2 cột "Nhân vật (WT100)", "Hạng yêu thích (WT100)".
 - Khi có bình chọn mới, chỉ cần sửa danh sách trong `scripts/wt100.py`.
 
