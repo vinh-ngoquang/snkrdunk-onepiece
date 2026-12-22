@@ -115,3 +115,9 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 ## Bộ không theo dõi
 - Thẻ **Manga** của Premium Booster "One Piece Card The Best" (PRB-01) bị loại khỏi bảng giá (yêu cầu 09/12/2026), hàm `excluded()` trong scripts/scrape.py. The Best vol.2 vẫn giữ.
 - Thẻ của Premium Booster "One Piece Card The Best Storage Box Set" (vd. Boa Hancock SR-P ST17-004) xếp vào nhóm **Promo** (thêm 14/12/2026, PROMO_HINT + từ khóa tìm "Storage Box Set").
+
+## Cách có được từng thẻ
+
+- `scripts/how_to_get.py` suy từ nguồn phát hành ghi trong tên thẻ SNKRDUNK (phần trong ngoặc cuối tên), cộng hậu tố hạng (Champion's Prize, Best 16, Participation...). Hiện trong khung chi tiết, mục "Cách có thẻ này".
+- Giá gốc, ngày và nơi bán chỉ ghi khi đã tra được nguồn (tra 22/12/2026): tierone-media-op.com (Premium Card Collection, Promotion Card Set, các đợt khuyến mãi, Standard / Flagship Battle), onehappy.co.jp (danh sách promo), p-bandai.jp, one-piece.com, snkrdunk.com. Nguồn không rõ thì chỉ ghi tên đợt phát.
+- Có bộ mới: thêm một dòng vào `PCC` hoặc `CAMP`. Không thêm thì thẻ vẫn có mô tả chung theo tên bộ.

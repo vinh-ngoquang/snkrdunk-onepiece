@@ -766,6 +766,7 @@ body.dopen{overflow:hidden}
 .pph.dpp{display:block;margin-top:10px}.pph .pz{font:600 10px var(--num);fill:var(--faint)}.pph .pz.up{fill:#1D7A4C}.mc{cursor:pointer}
 @media(prefers-color-scheme:dark){.pph .pv.l,.pph .pz.up{fill:#4CC596}}
 @media(max-width:560px){.mc .mw{position:absolute;right:16px;top:37px;font:500 12px/16px var(--num);color:var(--faint);pointer-events:none}.mc .mn1 span{padding-right:4px}}
+.hw{padding-top:6px;font-size:13.5px;line-height:1.55}.hw b{font-weight:600}.hw p{margin:2px 0 0;color:var(--mut)}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1"><span class="dt1">Bảng giá thẻ One Piece</span><span class="mt">Kho Báu</span></span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -1297,6 +1298,8 @@ document.addEventListener('keydown',function(e){var ty=/INPUT|SELECT|TEXTAREA/.t
 /* chi tiết thẻ */
 function row(l,s,b2,em,cl,href){return '<'+(href?'a href="'+esc(href)+'" target="_blank" rel="noopener"':'div')+' class="dr"><span>'+l+(s?'<small>'+s+'</small>':'')+'</span><b class="'+(cl||'')+'">'+b2+'</b><em>'+(em||'')+'</em></'+(href?'a':'div')+'>'}
 var ALLM=false;
+var HOW=window.HOW=__HOW__;
+function howH(r){var h=HOW[r.hw];return h?'<h3>Cách có thẻ này</h3><div class="hw"><b>'+esc(h[0])+'</b><p>'+esc(h[1])+'</p></div>':''}
 function mineH(r){if(window.KB&&!window.KB.signed||!window.lotsOf)return '';var L=window.lotsOf(r.id);if(!L.length)return '';
  L.sort(function(a,b){return (b.e.d||'')<(a.e.d||'')?-1:(b.e.d||'')>(a.e.d||'')?1:0});var K=['P10','A'].filter(function(k){return L.some(function(x){return x.e.k===k})}),P='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.5V13h1.5L12 5.5 10.5 4 3 11.5zM11.2 3.3l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
  function pl(v,c){return v==null?'–':'<span class="'+(v>=0?'g':'r')+'">'+sg(v)+(c?'<small>'+(v>=0?'+':'−')+Math.abs(v/c*100).toFixed(1)+'%</small>':'')+'</span>'}
@@ -1310,7 +1313,7 @@ function html(r){var a=Y(r.a),p=Y(r.p),sn='https://snkrdunk.com/en/trading-cards
  row('Cardrush A'+(r.cr==null?'':' <i>('+(r.crs||0)+')</i>'),'',r.cr==null?'không có':yen(r.cr),r.cr==null?'':'Mở ↗',r.cr==null||!r.crs?'f':lo==='c'?'g':'',r.cr==null?'':r.cru)+
  row('SNKRDUNK A'+(r.a?' <i>('+r.ac+')</i>':''),r.a?'':r.nulled?'giá A cao hơn PSA10':'',r.a?fmt(r.a):r.nulled?'để trống':'không có','Mở ↗',r.a?(lo==='a'?'g':''):'f',sn)+
  row('SNKRDUNK PSA10'+(r.p?' <i>('+r.pc+')</i>':''),'',r.p?fmt(r.p):'không có','Mở ↗',r.p?'':'f',sn)+
- '<h3>Lịch sử giá</h3><div class="dc" id="dtc"></div>'+
+ howH(r)+'<h3>Lịch sử giá</h3><div class="dc" id="dtc"></div>'+
  '<h3 id="dtp">PSA Pop</h3>'+(r.ptot?row('PSA10 / tổng',esc(r.pset||''),r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US'),(r.p10/r.ptot*100).toFixed(1)+'% ↗','','https://www.psacard.com'+(r.purl||''))+'<div class="pph dpp" id="dpp"></div>':row('Chưa có trang tương ứng trên PSA','','','','f'))+
  (d2?'<h3>Chênh lệch</h3>'+d2:'')+
  '<h3>Giao dịch</h3>'+row('Đã bán 7 ngày',r.t7==null?'':'tuần trước '+tc(r.t7p,r.t7pm),r.t7==null?'–':tc(r.t7,r.t7m),'')}

@@ -512,12 +512,15 @@ def build_site(cards, rate, now, save):
     attach_psa(cards)
     import wt100
     wt100.attach(cards)
+    import how_to_get
+    how_tab = how_to_get.attach(cards)
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 
     data_js = json.dumps(cards, ensure_ascii=False).replace("<", "\\x3c")
     html = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
     html = (html.replace("__DATA__", data_js)
+            .replace("__HOW__", json.dumps(how_tab, ensure_ascii=False).replace("<", "\\x3c"))
                 .replace("__RATE_TXT__", f"{rate:,.2f}".replace(",", " ").replace(".", ","))
                 .replace("__RATE__", str(rate))
                 .replace("__VND__", str(jpy_vnd()))
