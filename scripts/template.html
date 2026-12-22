@@ -650,6 +650,10 @@ body.dopen{overflow:hidden}
 .c .act .addc.has{background:none;color:var(--good)}
 .d1 .cd{margin-bottom:8px}.d1 h2{margin-bottom:2px}
 @media(max-width:560px){.c .ph{padding:0}.c .nm{margin:0 0 8px;padding-right:0}.c .nm .ttl{padding-right:52px;font-size:16px}.c .nm .code{display:inline;padding:0}.c .act .phb,.c .act .addc{height:42px}}
+.c .pc{min-height:0}.c .pc small em{color:var(--faint);font-weight:500}
+.tb td i,.dr span i{font-style:normal;color:var(--faint);font-family:var(--num);font-size:12.5px}
+.c .pc{padding-right:4px}.c .pc small{font-size:min(11.5px,11.4cqi)}
+@media(max-width:1420px){.tb .h1{display:none}}@media(max-width:1230px){.tb .h2{display:none}.tb .id{max-width:270px}}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1"><span class="dt1">Bảng giá thẻ One Piece</span><span class="mt">Kho Báu</span></span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -664,8 +668,8 @@ body.dopen{overflow:hidden}
 <nav class="tabs"><div class="tin" role="tablist"><button role="tab" id="tab-price" data-tab="price" aria-selected="true">Bảng giá</button><button role="tab" id="tab-col" data-tab="col" aria-selected="false">Bộ sưu tập <span class="n" id="coln">0</span></button></div></nav>
 <header>
  <section class="how" id="how">
-  <div><h3>SNKR A và SNKR PSA10</h3><p>Tin đang bán rẻ nhất trên SNKRDUNK ở hạng “A (Mint)” và PSA 10, dưới giá là số tin đang bán. Giá USD quy ra yên theo tỷ giá ngày __UPDATED_DATE__. Giá A cao hơn PSA 10 thì ô A để trống.</p></div>
-  <div><h3>Cardrush A</h3><p>Giá Rank A trên cardrush-op.jp, không tính 状態A-/B hay bản đã giám định. Dưới giá là số còn hàng, giá xám là hết hàng. Giá màu xanh là nơi bán Rank A rẻ hơn.</p></div>
+  <div><h3>SNKR A và SNKR PSA10</h3><p>Tin đang bán rẻ nhất trên SNKRDUNK ở hạng “A (Mint)” và PSA 10, số trong ngoặc là số tin đang bán. Giá USD quy ra yên theo tỷ giá ngày __UPDATED_DATE__. Giá A cao hơn PSA 10 thì ô A để trống.</p></div>
+  <div><h3>Cardrush A</h3><p>Giá Rank A trên cardrush-op.jp, không tính 状態A-/B hay bản đã giám định. Số trong ngoặc là tồn kho, giá xám là hết hàng. Giá màu xanh là nơi bán Rank A rẻ hơn.</p></div>
   <div><h3>PSA Pop</h3><p>Số thẻ đạt PSA 10 trên tổng số đã chấm, cập nhật mỗi sáng Chủ nhật. "Đã bán 7 ngày" là số giao dịch thành công trên SNKRDUNK (mọi hạng thẻ) trong 7 ngày gần nhất, so với 7 ngày trước đó; dấu ≥ là chưa đủ dữ liệu. Nhãn ♥ #n là hạng của nhân vật trong bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2 (công bố 23/8/2026). Giá cập nhật mỗi ngày lúc 7:00. Bấm ảnh hoặc tên để xem chi tiết thẻ, bấm giá Cardrush để mở nơi bán.</p></div>
  </section>
  <div id="qinfo" class="qinfo"></div>
@@ -725,16 +729,15 @@ function tc(n,m){return n==null?'–':(m?'≥':'')+n}
 function tx(r){if(r.t7==null)return '<div class="dl"><span>Đã bán 7 ngày</span><b class="na">–</b><em></em></div>';var d=r.t7-r.t7p,ok=!(r.t7m||r.t7pm);
  return '<div class="dl" title="Số giao dịch thành công trên SNKRDUNK (mọi hạng). ≥ = chưa đủ dữ liệu, con số là ít nhất."><span>Đã bán 7 ngày <i class="vs">tuần trước '+tc(r.t7p,r.t7pm)+'</i></span><b class="'+'sd '+(ok?(d>0?'up':d<0?'dn':''):'')+'">'+tc(r.t7,r.t7m)+'</b><em>'+(ok?(d>0?'▲'+d:d<0?'▼'+(-d):'='):'')+'</em></div>'}
 var MQ=matchMedia('(max-width:560px)');function MB(){return MQ.matches}MQ.addEventListener&&MQ.addEventListener('change',function(){draw()});
-function sub(r,k,low){if(k=='cr'&&!r.crs)return '<u>hết hàng</u>';var n=k=='cr'?r.crs:k=='a'?r.ac:r.pc;return '<u>'+(k=='cr'?'còn ':'')+n+(k=='cr'?'':' tin')+(low?', rẻ hơn':'')+'</u>'}
 function nmr(t){var m=String(t).match(/^(.*\S)\s+((?:SEC|SR|UC|SP|L|C|R|P)(?:-[A-Z]+)?)$/);return m?[m[1],m[2]]:[t,'']}
 function card(r,T){var NR=nmr(r.t);
 var aY=r.a?Math.round(r.a*RATE):null,pY=r.p?Math.round(r.p*RATE):null;
 var cheap=(aY!=null&&r.cr!=null)?(r.cr<=aY?'cr':'a'):null;
 var CR=r.cr==null?'<div class="pc CR"><small>Cardrush A</small><b class="na">không có</b></div>':
- '<a class="pc CR'+(cheap=='cr'?' low':'')+(r.crs?'':' out')+'" href="'+esc(r.cru)+'" target="_blank" rel="noopener" title="'+esc(r.crn||'')+'"><small>Cardrush A</small><b style="--n:'+yen(r.cr).length+'">'+yen(r.cr)+'</b>'+sub(r,'cr',cheap=='cr'&&r.crs)+'</a>';
+ '<a class="pc CR'+(cheap=='cr'?' low':'')+(r.crs?'':' out')+'" href="'+esc(r.cru)+'" target="_blank" rel="noopener" title="'+esc(r.crn||'')+'"><small>Cardrush A <em>('+(r.crs||0)+')</em></small><b style="--n:'+yen(r.cr).length+'">'+yen(r.cr)+'</b>'+'</a>';
 var A=r.nulled?'<div class="pc A"><small>SNKR A</small><b class="na" title="Giá A cao hơn PSA 10 nên để trống">để trống</b></div>':
- (r.a?'<div class="pc A'+(cheap=='a'?' low':'')+'"><small>SNKR A</small><b style="--n:'+fmt(r.a).length+'">'+fmt(r.a)+'</b>'+sub(r,'a',cheap=='a')+'</div>':'<div class="pc A"><small>SNKR A</small><b class="na">không có</b></div>');
-var P=r.p?'<div class="pc P"><small>SNKR PSA10</small><b style="--n:'+fmt(r.p).length+'">'+fmt(r.p)+'</b>'+sub(r,'p')+'</div>':'<div class="pc P"><small>SNKR PSA10</small><b class="na">không có</b></div>';
+ (r.a?'<div class="pc A'+(cheap=='a'?' low':'')+'"><small>SNKR A <em>('+r.ac+')</em></small><b style="--n:'+fmt(r.a).length+'">'+fmt(r.a)+'</b>'+'</div>':'<div class="pc A"><small>SNKR A</small><b class="na">không có</b></div>');
+var P=r.p?'<div class="pc P"><small>SNKR PSA10 <em>('+r.pc+')</em></small><b style="--n:'+fmt(r.p).length+'">'+fmt(r.p)+'</b>'+'</div>':'<div class="pc P"><small>SNKR PSA10</small><b class="na">không có</b></div>';
 function dl(lab,b){if(pY==null||b==null)return '<div class="dl"><span>'+lab+'</span><b class="na">–</b><em></em></div>';var d=pY-b;return '<div class="dl"><span>'+lab+'</span><b class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'−')+yen(Math.abs(d))+'</b><em>×'+(pY/b).toFixed(2)+'</em></div>'}
 var pop;if(r.ptot){var g=r.p10/r.ptot,cl=g>=.8?'hi':g<.5?'lo':'mid';pop='<div class="popw" data-pw="'+r.id+'"><div class="pop '+cl+'" data-pop="'+r.id+'" role="button" tabindex="0" aria-expanded="false" title="Xem Pop PSA10 theo tuần"><div class="r"><span>PSA Pop</span><b>'+r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US')+'</b><em>'+(g*100).toFixed(1)+'%</em></div><div class="track"><i style="width:'+(g*100).toFixed(1)+'%"></i></div><div class="pset"><span>'+esc(r.pset||'')+'</span><a class="pln" href="https://www.psacard.com'+esc(r.purl||'')+'" target="_blank" rel="noopener" title="Mở trang Pop trên PSA">PSA ↗</a></div></div><div class="pph"></div></div>'}
 else pop='<div class="pop none"><div class="r"><span>PSA Pop</span><b>không tìm thấy</b><em></em></div><div class="track"></div><div class="pset">Chưa có trang tương ứng trên PSA</div></div>';
@@ -1130,8 +1133,8 @@ window.rows=rows;
 function rows(L,T){return L.map(function(r){var a=Y(r.a),p=Y(r.p),d=p!=null&&r.cr!=null?p-r.cr:null,lo=a!=null&&r.cr!=null?(r.cr<=a?'c':'a'):'',n='<span class="f">–</span>';
  return '<tr data-id="'+r.id+'"><td><div class="id"><span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onload="this.classList.add(\'ok\')"></span><span class="x"><a href="https://snkrdunk.com/en/trading-cards/'+r.id+'" data-det>'+hl(r.t,T)+'</a><small>'+hl(r.cd||'',T)+(r.cd?'&ensp;':'')+r.g+'</small></span></div></td>'+
  '<td style="text-align:right">'+(d==null?n:'<b class="'+(d>=0?'g':'r')+'">'+sg(d)+'</b>')+'</td>'+
- '<td>'+(r.cr==null?n:'<b class="'+(!r.crs?'f':lo==='c'?'g':'')+'">'+yen(r.cr)+'</b><small>'+(r.crs?'còn '+r.crs:'hết hàng')+'</small>')+'</td>'+
- '<td class="h2">'+(a==null?n:'<b class="'+(lo==='a'?'g':'')+'">'+fmt(r.a)+'</b><small>'+r.ac+' tin</small>')+'</td>'+
+ '<td>'+(r.cr==null?n:'<b class="'+(!r.crs?'f':lo==='c'?'g':'')+'">'+yen(r.cr)+'</b> <i>('+(r.crs||0)+')</i>')+'</td>'+
+ '<td class="h2">'+(a==null?n:'<b class="'+(lo==='a'?'g':'')+'">'+fmt(r.a)+'</b> <i>('+r.ac+')</i>')+'</td>'+
  '<td>'+(p==null?n:'<b>'+fmt(r.p)+'</b>')+'</td><td class="h1">'+(p==null?n:r.pc)+'</td>'+
  '<td class="h2">'+(a&&p?'×'+(p/a).toFixed(2):n)+'</td>'+
  '<td>'+(r.t7==null?n:tc(r.t7,r.t7m)+(r.t7m||r.t7pm||r.t7===r.t7p?'':' <span class="'+(r.t7>r.t7p?'g':'r')+'">'+(r.t7>r.t7p?'▲':'▼')+Math.abs(r.t7-r.t7p)+'</span>'))+'</td>'+
@@ -1159,9 +1162,9 @@ function html(r){var a=Y(r.a),p=Y(r.p),sn='https://snkrdunk.com/en/trading-cards
  var d2=df('PSA10 so với SNKR A',a)+df('PSA10 so với Cardrush A',r.cr);
  return '<div class="d1"><span class="cb"><img referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="'+esc(r.t)+'" onload="this.classList.add(\'ok\')"></span><div><h2 id="dtt">'+esc(nmr(r.t)[0])+'</h2><div class="cd">'+[r.cd,nmr(r.t)[1]].filter(Boolean).map(esc).join('&ensp;')+'</div><p>'+esc(r.st||'')+'</p><p>'+r.g+(r.wt?', nhân vật hạng '+r.wt+' yêu thích':'')+'</p><div class="kv">SNKR PSA10<b>'+(p==null?'Chưa có tin':fmt(r.p))+'</b></div></div></div>'+
  '<h3>Giá đang bán</h3>'+
- row('Cardrush A',r.cr==null?'':r.crs?'còn '+r.crs+(lo==='c'?', rẻ hơn':''):'hết hàng',r.cr==null?'không có':yen(r.cr),r.cr==null?'':'Mở ↗',r.cr==null||!r.crs?'f':lo==='c'?'g':'',r.cr==null?'':r.cru)+
- row('SNKRDUNK A',r.a?r.ac+' tin'+(lo==='a'?', rẻ hơn':''):r.nulled?'giá A cao hơn PSA10':'',r.a?fmt(r.a):r.nulled?'để trống':'không có','Mở ↗',r.a?(lo==='a'?'g':''):'f',sn)+
- row('SNKRDUNK PSA10',r.p?r.pc+' tin':'',r.p?fmt(r.p):'không có','Mở ↗',r.p?'':'f',sn)+
+ row('Cardrush A'+(r.cr==null?'':' <i>('+(r.crs||0)+')</i>'),'',r.cr==null?'không có':yen(r.cr),r.cr==null?'':'Mở ↗',r.cr==null||!r.crs?'f':lo==='c'?'g':'',r.cr==null?'':r.cru)+
+ row('SNKRDUNK A'+(r.a?' <i>('+r.ac+')</i>':''),r.a?'':r.nulled?'giá A cao hơn PSA10':'',r.a?fmt(r.a):r.nulled?'để trống':'không có','Mở ↗',r.a?(lo==='a'?'g':''):'f',sn)+
+ row('SNKRDUNK PSA10'+(r.p?' <i>('+r.pc+')</i>':''),'',r.p?fmt(r.p):'không có','Mở ↗',r.p?'':'f',sn)+
  '<h3>Lịch sử giá</h3><div class="dc" id="dtc"></div>'+
  (d2?'<h3>Chênh lệch</h3>'+d2:'')+
  '<h3>Giao dịch và PSA Pop</h3>'+
