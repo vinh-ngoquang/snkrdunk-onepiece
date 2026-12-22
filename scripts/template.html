@@ -765,6 +765,7 @@ body.dopen{overflow:hidden}
 @media(max-width:350px){.m6 small{font-size:10.5px}.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pph.dpp{display:block;margin-top:10px}.pph .pz{font:600 10px var(--num);fill:var(--faint)}.pph .pz.up{fill:#1D7A4C}.mc{cursor:pointer}
 @media(prefers-color-scheme:dark){.pph .pv.l,.pph .pz.up{fill:#4CC596}}
+@media(max-width:560px){.mc .mw{position:absolute;right:16px;top:37px;font:500 12px/16px var(--num);color:var(--faint);pointer-events:none}.mc .mn1 span{padding-right:4px}}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1"><span class="dt1">Bảng giá thẻ One Piece</span><span class="mt">Kho Báu</span></span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -845,9 +846,9 @@ function mcard(r,T){var N=nmr(r.t),a=r.a?Math.round(r.a*RATE):null,p=r.p?Math.ro
  function c(l,n,v,k){return '<div><small>'+l+(n!=null?' <i>('+n+')</i>':'')+'</small><b class="'+(k||'')+'" style="--n:'+String(v).replace(/<[^>]*>/g,'').length+'">'+v+'</b></div>'}
  var tr=r.t7!=null&&!(r.t7m||r.t7pm)&&r.t7!==r.t7p?' <em class="'+(r.t7>r.t7p?'up':'dn')+'">'+(r.t7>r.t7p?'▲':'▼')+Math.abs(r.t7-r.t7p)+'</em>':'';
  var q=window.colApi&&(!window.KB||window.KB.signed)?window.colApi.get().reduce(function(s,e){return s+(String(e.id)===String(r.id)?e.q:0)},0):0;
- return '<article class="mc"><a class="mp" data-det href="'+u+'" aria-label="'+esc(r.t)+'"><span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onload="this.classList.add(\'ok\')"></span></a><div class="mi"><a class="mn1" data-det href="'+u+'"><b>'+hl(N[0],T)+'</b><span>'+(r.cd?'<strong>'+hl(r.cd,T)+'</strong> ':'')+(r.wt?'♥'+r.wt+' ':'')+(N[1]?hl(N[1],T)+' ':'')+'<i>'+hl(r.st||r.g,T)+'</i></span></a>'+
+ return '<article class="mc"><a class="mp" data-det href="'+u+'" aria-label="'+esc(r.t)+'"><span class="cb"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.img)+'?size=m" alt="" onload="this.classList.add(\'ok\')"></span></a><div class="mi"><a class="mn1" data-det href="'+u+'"><b>'+hl(N[0],T)+'</b><span>'+(r.cd?'<strong>'+hl(r.cd,T)+'</strong> ':'')+(N[1]?hl(N[1],T)+' ':'')+'<i>'+hl(r.st||r.g,T)+'</i></span></a>'+
   '<div class="m6">'+c('Cardrush',r.cr==null?null:(r.crs||0),r.cr==null?'–':yen(r.cr),r.cr==null||!r.crs?'f':lo==='c'?'up':'')+c('SNKR A',r.a?r.ac:null,r.a?fmt(r.a):'–',r.a?(lo==='a'?'up':''):'f')+c('PSA10',r.p?r.pc:null,r.p?fmt(r.p):'–',r.p?'':'f')+
-  c('Chênh CR',null,d==null?'–':(d>=0?'+':'−')+yen(Math.abs(d)),'s '+(d==null?'f':d>=0?'up':'dn'))+c('Bán 7 ngày',null,r.t7==null?'–':tc(r.t7,r.t7m)+tr,'s'+(r.t7==null?' f':''))+c('Tỷ lệ PSA10',null,r.ptot?(r.p10/r.ptot*100).toFixed(1)+'%':'–','s'+(r.ptot?'':' f'))+'</div></div>'+
+  c('Chênh CR',null,d==null?'–':(d>=0?'+':'−')+yen(Math.abs(d)),'s '+(d==null?'f':d>=0?'up':'dn'))+c('Bán 7 ngày',null,r.t7==null?'–':tc(r.t7,r.t7m)+tr,'s'+(r.t7==null?' f':''))+c('Tỷ lệ PSA10',null,r.ptot?(r.p10/r.ptot*100).toFixed(1)+'%':'–','s'+(r.ptot?'':' f'))+'</div></div>'+(r.wt?'<span class="mw" title="Hạng yêu thích nhân vật">♥ '+r.wt+'</span>':'')+
   '<button type="button" class="ma'+(q?' has':'')+'" data-add="'+esc(r.id)+'" aria-label="'+(q?'Đang có '+q+' thẻ, thêm nữa':'Thêm vào bộ sưu tập')+'">'+(q?'×'+q:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>')+'</button></article>'}
 function card(r,T){if(MB())return mcard(r,T);var NR=nmr(r.t);
 var aY=r.a?Math.round(r.a*RATE):null,pY=r.p?Math.round(r.p*RATE):null;
