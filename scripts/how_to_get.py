@@ -26,6 +26,9 @@ PCC = [  # Premium Card Collection và bộ tương tự: (regex, mô tả)
     (r"ONE PIECE DAY'25", "Bộ 2 thẻ, bán trước tại sự kiện ONE PIECE DAY'25. Giá gốc ¥990."),
     (r"ONE PIECE DAY'26", "Bộ 2 thẻ, bán bằng hình thức quay số trên Premium Bandai (08-09/2026). Giá gốc ¥990."),
     (r"Flame-Flame Fruit Coliseum Edition", "Bộ 3 thẻ, bán tại sự kiện Flame-Flame Fruit Coliseum (10/2026). Giá gốc ¥660."),
+    (r"Live Action Edition vol\.2 Straw", "Bộ 7 thẻ Live Action Edition vol.2 Straw Hat Crew, đặt trước trên Premium Bandai (2026). Giá gốc ¥1,980."),
+    (r"Live Action Edition vol\.2 Baroque", "Bộ 7 thẻ Live Action Edition vol.2 Baroque Works (2026). Giá gốc ¥1,980."),
+    (r"Nike", "Bộ 4 thẻ hợp tác với Nike, bán cho người đăng ký dài hạn Weekly Shonen Jump (2026). Giá gốc ¥5,500."),
     (r"Kumamoto", "Bộ 10 thẻ Kumamoto Special, bán tại Kumamoto: giải Flagship Battle Special, rồi quay số ở cửa hàng chính thức (2026). Giá gốc ¥2,200."),
     (r"29th Edition", "Bộ kỷ niệm 29 năm, nhận đặt trên Premium Bandai cho khách ngoài Nhật (từ 07/2026)."),
 ]
@@ -66,7 +69,7 @@ def _place(t):
     return f"dành cho top {m.group(1)}" if m else ""
 
 
-def how(n, g=""):
+def _how(n, g=""):
     m = re.match(r"^(.*?)\[[A-Z0-9-]+\]\s*(.*)$", n)
     head, s = (m.group(1), m.group(2)) if m else (n, n)
     if not m:  # thẻ DON!! không có mã: nguồn là cụm ngoặc cuối
@@ -80,7 +83,7 @@ def how(n, g=""):
         return f"Phần thưởng {name}{', ' + pl if pl else ''}.{extra}"
 
     if re.search(r"Storage Box Set", s, I):
-        return "Mua theo bộ", f"Có trong bộ \"{t}\"."
+        return "Mua theo bộ", "Mua bộ One Piece Card The Best Storage Box Set (12/2024). Mỗi bộ có 1 pack thưởng gồm 2 thẻ ngẫu nhiên trong 7 loại, có thể ra bản Parallel."
     if re.search(r"(Booster|Extra Booster|Premium Booster)\b", s) and not re.search(r"Promotional", s):
         k = "bản Super Parallel, rất hiếm" if "Super Parallel" in head else "bản Manga, rất hiếm" if g == "Manga" else "bản SP, hiếm" if re.search(r"-SP", head) else "bản Parallel của thẻ Event" if g == "Event Manga" else "bản Parallel" if re.search(r"-P\b", head) else ""
         ti = re.sub(r"^\(?(Extra |Premium )?Booster( Pack)?\s*", "", t).strip(' "').replace("500 Yeas", "500 Years")
@@ -161,6 +164,118 @@ def how(n, g=""):
     if re.search(r"Fest|Festa|Coliseum|Grand Battle|Crew Battle|Treasure Cup|Learn to Play|Release Event|POP ?UP", s, I):
         return "Dự sự kiện", ev(f"hoặc quà tại sự kiện {t}")
     return "Thẻ khuyến mãi", "SNKRDUNK chỉ ghi là thẻ khuyến mãi, chưa rõ đợt phát." if t in ("New Text", "Promotional Card") else f"Phát trong đợt \"{t}\"."
+
+
+# giá gốc (yên, đơn vị) của sản phẩm mà mô tả chưa có giá: khớp trên cả tên thẻ
+PRICE = [
+    (r"Storage Box Set", 3960, "bộ"),
+    (r"Premium Booster", 550, "pack"),
+    (r"Booster.*(ROMANCE DAWN|Paramount War|Pillars Of Strength|Formidable Enemy)", 198, "pack"),
+    (r"Booster.*(STRONGEST WARRIORS|DOMINANCE OF GOD|Heroines Edition Vol\.2)", 240, "pack"),
+    (r"(Booster Pack|Extra Booster)", 220, "pack"),
+    (r"COMPLETE GUIDE", 1980, "cuốn"),   # chỉ tra được cuốn 3rd, xem PRICE_ONLY
+    (r"(China|English) 2nd ANNIVERSARY SET", 11000, "bộ"),
+    (r"Special Goods Set .2nd ANNIVERSARY", 17600, "bộ"),
+    (r"3rd ANNIVERSARY SET", 19800, "bộ"),
+    (r"\(1st ANNIVERSARY SET", 9900, "bộ"),
+    (r"Playmat Limited Edition vol\.[34]", 3850, "bộ"),
+    (r"Playmat Limited Edition vol\.[56]", 4730, "bộ"),
+    (r"Playmat & Card Set Flame-Flame", 4730, "bộ"),
+    (r"SOUND LOADER", 3850, "cái"),
+    (r"9-Pocket Binder", 3850, "cái"),
+    (r"Card Case Limited", 1100, "cái"),
+    (r"Start Deck .(Blue Buggy|Blue Donquixote|Green Uta|Purple Monkey)", 550, "bộ"),
+]
+LEVEL = ["", "Dễ", "Trung bình", "Khó", "Rất khó", "Cực khó"]
+
+
+def _price(n, ty, d):
+    m = re.search(r"\s*(?:Giá gốc|Phí) ¥([\d,]+)(, chưa gồm tiền tạp chí)?\.", d)
+    if m:
+        unit = "phí đăng ký, chưa gồm tạp chí" if m.group(2) else "bộ"
+        return int(m.group(1).replace(",", "")), unit, d.replace(m.group(0), "").strip()
+    if ty in ("Mở booster", "Mua theo bộ", "Kèm sản phẩm", "Kèm sách"):
+        src = n.replace("’", "'")
+        for rx, v, u in PRICE:
+            if re.search(rx, src, re.I):
+                if "GUIDE" in rx and "3rd" not in src:
+                    return None, "", d
+                return v, u, d
+    return None, "", d
+
+
+def _level(n, g, ty, d):
+    """Độ khó lấy thẻ theo đúng cách phát hành ban đầu: (1-5, lý do)."""
+    top = re.search(r"vô địch|á quân|hạng 3|top (8|16|32)\b|thứ hạng cao|thắng giải", d)
+    if ty == "Mở booster":
+        if "Super Parallel" in d or "Manga" in d:
+            if "Premium Booster" in n:
+                return 5, "Loại hiếm nhất trong booster, phải mở rất nhiều hộp mới có cơ hội."
+            return 5, "Khoảng 96 hộp trở lên mới ra 1 thẻ loại này, theo ước tính của các cửa hàng Nhật."
+        if "bản SP" in d:
+            if "Premium Booster" in n:
+                return 4, "Bản hiếm, phải mở nhiều hộp mới có cơ hội trúng đúng thẻ này."
+            return 4, "Khoảng 12 hộp mới ra 1 thẻ SP bất kỳ, theo ước tính của các cửa hàng Nhật. Trúng đúng thẻ này còn khó hơn."
+        if "Parallel" in d:
+            return 3, "Mỗi hộp thường chỉ có 0 đến 2 thẻ Parallel, trong nhiều loại khác nhau."
+        return 2, "Ra ngẫu nhiên, có thể phải mở nhiều pack."
+    if ty == "Mua theo bộ":
+        if "Storage Box" in d:
+            return (3, "Phải trúng bản Parallel trong pack thưởng.") if re.search(r"-P\b|Parallel", n) else (2, "Mua được bộ nhưng thẻ trong pack thưởng là ngẫu nhiên.")
+        if "Start Deck" in d:
+            return 1, "Mua đúng bộ bài là chắc chắn có."
+        if re.search(r"đặt trước trên|mở đặt trên|nhận đặt trên|Mugiwara Store|đăng ký qua tạp chí", d):
+            return 2, "Mua cả bộ là chắc chắn có, nhưng chỉ nhận đặt trong thời gian ngắn."
+        if re.search(r"quay số", d) or "ANNIVERSARY" in n:
+            return 3, "Mua cả bộ là chắc chắn có, nhưng bộ giới hạn, thường phải quay số mới mua được."
+        return 3, "Mua cả bộ là chắc chắn có, nhưng chỉ bán ở một số nơi trong thời gian ngắn."
+    if ty == "Dự giải lớn":
+        if "Promotion Pack EX" in n:
+            return 3, "Phải thắng đủ số trận hoặc thi đấu hết vòng loại của giải lớn."
+        if "Matching Battle" in n:
+            return 3, "Phải có mặt tại điểm thi ở Nhật và đấu các trận phụ."
+        if top or re.search(r"Champion Ship Prize|World Final Prize|Area Finals", n):
+            return 5, "Chỉ dành cho số ít người có thứ hạng cao tại giải lớn."
+        return 4, "Phải thi đấu tại giải lớn ở Nhật, số lượng phát hạn chế."
+    if ty == "Thắng giải cửa hàng":
+        if "Flagship" in d:
+            return 4, "Mỗi cửa hàng chỉ có vài người đạt."
+        return 3, "Mỗi giải thường chỉ 1 đến 2 người nhận được."
+    if ty == "Dự giải cửa hàng":
+        if top:
+            return 3, "Mỗi giải thường chỉ 1 đến 2 người nhận được."
+        return 2, "Đăng ký được một suất dự giải ở Nhật là có quà" + (", nhưng thẻ trong pack là ngẫu nhiên." if "ngẫu nhiên" in d else ".")
+    if ty == "Dự sự kiện":
+        if top:
+            return 5 if re.search(r"Coliseum", n) else 4, "Chỉ dành cho người có thứ hạng cao tại sự kiện."
+        if re.search(r"dành cho top", d):
+            return 4, "Phải lọt vào nhóm thứ hạng cao tại sự kiện."
+        if "thắng 3 trận" in d:
+            return 3, "Phải thắng đủ 3 trận tại sự kiện ở Nhật."
+        return 2, "Có mặt tại sự kiện ở Nhật là nhận được."
+    if ty == "Quay số":
+        return 4, "Hoàn toàn dựa vào may mắn, số lượng rất ít."
+    if ty == "Dành cho trọng tài":
+        return 4, "Người chơi thường không nhận được."
+    if ty == "Quà khuyến mãi":
+        return (2, "Thẻ phát ngẫu nhiên, có thể phải mua nhiều lần.") if "ngẫu nhiên" in d else (1, "Đủ điều kiện mua hàng là được tặng, đến khi hết quà.")
+    if ty in ("Kèm tạp chí", "Kèm sách"):
+        return 1, "Mua đúng số là chắc chắn có."
+    if ty == "Đăng ký qua tạp chí":
+        return 2, "Ai đăng ký cũng có, nhưng phải đúng hạn và có địa chỉ nhận ở Nhật."
+    if ty == "Kèm sản phẩm":
+        return 2, "Mua sản phẩm là chắc chắn có, nhưng chỉ bán ở một số nơi trong thời gian ngắn."
+    if ty == "Quà xem phim":
+        return 2, "Phải xem phim tại rạp ở Nhật đúng đợt phát."
+    return 0, ""
+
+
+def how(n, g=""):
+    """(loại, mô tả, giá gốc yên | None, đơn vị, độ khó 0-5, lý do)."""
+    ty, d = _how(n, g)
+    lv, why = _level(n, g, ty, d)
+    v, u, d = _price(n, ty, d)
+    return ty, d, v, u, lv, why
 
 
 def attach(cards):

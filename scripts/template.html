@@ -767,6 +767,7 @@ body.dopen{overflow:hidden}
 @media(prefers-color-scheme:dark){.pph .pv.l,.pph .pz.up{fill:#4CC596}}
 @media(max-width:560px){.mc .mw{position:absolute;right:16px;top:37px;font:500 12px/16px var(--num);color:var(--faint);pointer-events:none}.mc .mn1 span{padding-right:4px}}
 .hw{padding-top:6px;font-size:13.5px;line-height:1.55}.hw b{font-weight:600}.hw p{margin:2px 0 0;color:var(--mut)}
+.hw{padding-bottom:10px}.hw+.dr{border-top:1px solid var(--line)}.dr .lv{display:flex;gap:3px;justify-content:flex-end}.lv i{width:10px;height:5px;border-radius:2px;background:var(--line)}.lv i.on{background:var(--ink)}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1"><span class="dt1">Bảng giá thẻ One Piece</span><span class="mt">Kho Báu</span></span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -783,7 +784,7 @@ body.dopen{overflow:hidden}
  <section class="how" id="how">
   <div><h3>SNKR A và SNKR PSA10</h3><p>Tin đang bán rẻ nhất trên SNKRDUNK ở hạng “A (Mint)” và PSA 10, số trong ngoặc là số tin đang bán. Giá USD quy ra yên theo tỷ giá ngày __UPDATED_DATE__. Giá A cao hơn PSA 10 thì ô A để trống.</p></div>
   <div><h3>Cardrush A</h3><p>Giá Rank A trên cardrush-op.jp, không tính 状態A-/B hay bản đã giám định. Số trong ngoặc là tồn kho, giá xám là hết hàng. Giá màu xanh là nơi bán Rank A rẻ hơn.</p></div>
-  <div><h3>PSA Pop</h3><p>Số thẻ đạt PSA 10 trên tổng số đã chấm, cập nhật mỗi sáng Chủ nhật. "Đã bán 7 ngày" là số giao dịch thành công trên SNKRDUNK (mọi hạng thẻ) trong 7 ngày gần nhất, so với 7 ngày trước đó; dấu ≥ là chưa đủ dữ liệu. Nhãn ♥ #n là hạng của nhân vật trong bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2 (công bố 23/8/2026). Giá cập nhật mỗi ngày lúc 7:00. Bấm ảnh hoặc tên để xem chi tiết thẻ, bấm giá Cardrush để mở nơi bán.</p></div>
+  <div><h3>Độ khó lấy thẻ</h3><p>Tính theo cách phát hành ban đầu, 5 mức: Dễ, Trung bình, Khó, Rất khó, Cực khó. Không phải độ khó mua lẻ hiện nay. Giá gốc là giá bán lúc phát hành tại Nhật.</p></div><div><h3>PSA Pop</h3><p>Số thẻ đạt PSA 10 trên tổng số đã chấm, cập nhật mỗi sáng Chủ nhật. "Đã bán 7 ngày" là số giao dịch thành công trên SNKRDUNK (mọi hạng thẻ) trong 7 ngày gần nhất, so với 7 ngày trước đó; dấu ≥ là chưa đủ dữ liệu. Nhãn ♥ #n là hạng của nhân vật trong bình chọn chính thức ONE PIECE WORLD TOP 100 lần 2 (công bố 23/8/2026). Giá cập nhật mỗi ngày lúc 7:00. Bấm ảnh hoặc tên để xem chi tiết thẻ, bấm giá Cardrush để mở nơi bán.</p></div>
  </section>
  <div id="qinfo" class="qinfo"></div>
  <div id="kpis" hidden></div>
@@ -1299,7 +1300,10 @@ document.addEventListener('keydown',function(e){var ty=/INPUT|SELECT|TEXTAREA/.t
 function row(l,s,b2,em,cl,href){return '<'+(href?'a href="'+esc(href)+'" target="_blank" rel="noopener"':'div')+' class="dr"><span>'+l+(s?'<small>'+s+'</small>':'')+'</span><b class="'+(cl||'')+'">'+b2+'</b><em>'+(em||'')+'</em></'+(href?'a':'div')+'>'}
 var ALLM=false;
 var HOW=window.HOW=__HOW__;
-function howH(r){var h=HOW[r.hw];return h?'<h3>Cách có thẻ này</h3><div class="hw"><b>'+esc(h[0])+'</b><p>'+esc(h[1])+'</p></div>':''}
+function howH(r){var h=HOW[r.hw];if(!h)return '';var L=['','Dễ','Trung bình','Khó','Rất khó','Cực khó'],v=h[4],u=h[3],ut=u.length<6?'/ '+u:'';
+ return '<h3>Cách có thẻ này</h3><div class="hw"><b>'+esc(h[0])+'</b><p>'+esc(h[1])+'</p></div>'+
+ (h[2]!=null?row('Giá gốc',ut?'':esc(u),yen(h[2]),ut):'')+
+ (v?'<div class="dr"><span>Độ khó<small>'+esc(h[5])+'</small></span><b>'+L[v]+'</b><em class="lv" aria-hidden="true">'+[1,2,3,4,5].map(function(i){return '<i'+(i<=v?' class="on"':'')+'></i>'}).join('')+'</em></div>':'')}
 function mineH(r){if(window.KB&&!window.KB.signed||!window.lotsOf)return '';var L=window.lotsOf(r.id);if(!L.length)return '';
  L.sort(function(a,b){return (b.e.d||'')<(a.e.d||'')?-1:(b.e.d||'')>(a.e.d||'')?1:0});var K=['P10','A'].filter(function(k){return L.some(function(x){return x.e.k===k})}),P='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.5V13h1.5L12 5.5 10.5 4 3 11.5zM11.2 3.3l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
  function pl(v,c){return v==null?'–':'<span class="'+(v>=0?'g':'r')+'">'+sg(v)+(c?'<small>'+(v>=0?'+':'−')+Math.abs(v/c*100).toFixed(1)+'%</small>':'')+'</span>'}
