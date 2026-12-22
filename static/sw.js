@@ -1,5 +1,5 @@
 // Web app "Kho Báu": luôn lấy bản mới nhất khi có mạng, mất mạng thì dùng bản đã lưu lần trước.
-const CACHE = 'khobau-v3';
+const CACHE = 'khobau-v4';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'kb-192.png'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,8 @@ self.addEventListener('fetch', e => {
     fetch(req).then(res => {
       if (res.ok || res.type === 'opaque') {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
+        // trang có ?bộ-lọc vẫn chỉ lưu một bản
+        caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? 'index.html' : req, copy));
       }
       return res;
     }).catch(() => caches.match(req, {ignoreSearch: true})
