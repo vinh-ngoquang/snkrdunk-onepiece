@@ -763,6 +763,8 @@ body.dopen{overflow:hidden}
  .cl{border-left:0;border-right:0;border-radius:0;margin:0 -16px}.clr2{padding:11px 16px!important;border-radius:0!important}
 }
 @media(max-width:350px){.m6 small{font-size:10.5px}.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pph.dpp{display:block;margin-top:10px}.pph .pz{font:600 10px var(--num);fill:var(--faint)}.pph .pz.up{fill:#1D7A4C}.mc{cursor:pointer}
+@media(prefers-color-scheme:dark){.pph .pv.l,.pph .pz.up{fill:#4CC596}}
 </style></head><body>
 <div class="top"><div class="in">
  <a class="brand" href="./"><span class="logo"><svg viewBox="20 20 80 80" aria-hidden="true"><path d="M60 22C63 48 72 57 98 60C72 63 63 72 60 98C57 72 48 63 22 60C48 57 57 48 60 22Z" fill="#F2B632"/></svg></span><h1><span class="t1"><span class="dt1">Bảng giá thẻ One Piece</span><span class="mt">Kho Báu</span></span><span class="t2">Bản Nhật · Cardrush · SNKRDUNK · PSA</span></h1></a>
@@ -1216,14 +1218,15 @@ function dm(d){var p=d.split('-');return p[2]+'/'+p[1]}
 function k(v){return v>=1e4?(v/1e3).toFixed(v>=1e5?0:1)+'k':v.toLocaleString('en-US')}
 function chart(id){var s=(PH.c||{})[id]||[],d=PH.d||[];
  if(s.length<2)return '<div class="pnd">Mới có '+s.length+' tuần dữ liệu Pop'+(s.length?' ('+dm(d[s[0][0]])+')':'')+'. Biểu đồ hiện khi đủ từ 2 tuần, Pop cập nhật mỗi Chủ nhật.</div>';
- s=s.slice(-12);var n=s.length,W=300,H=96,T=16,B=18,L=4,R=4,mx=Math.max.apply(0,s.map(function(x){return x[1]}))*1.12||1,bw=Math.min(28,(W-L-R)/n*0.6),g='';
+ s=s.slice(-12);var n=s.length,W=300,H=96,T=16,B=32,L=4,R=4,mx=Math.max.apply(0,s.map(function(x){return x[1]}))*1.12||1,bw=Math.min(28,(W-L-R)/n*0.6),g='';
  s.forEach(function(x,i){var cx=L+(i+.5)*(W-L-R)/n,h=x[1]/mx*H,y=T+H-h,last=i===n-1;
   g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+(last?'#1D7A4C':'#9CCBB0')+'"/>'+
    '<text x="'+cx.toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" class="pv'+(last?' l':'')+'">'+k(x[1])+'</text>'+
-   '<text x="'+cx.toFixed(1)+'" y="'+(T+H+13)+'" text-anchor="middle" class="pd">'+dm(d[x[0]])+'</text>'});
+   '<text x="'+cx.toFixed(1)+'" y="'+(T+H+13)+'" text-anchor="middle" class="pd">'+dm(d[x[0]])+'</text>'+(i?'<text x="'+cx.toFixed(1)+'" y="'+(T+H+27)+'" text-anchor="middle" class="pz'+(x[1]>s[i-1][1]?' up':'')+'">'+(x[1]>=s[i-1][1]?'+':'−')+k(Math.abs(x[1]-s[i-1][1]))+'</text>':'')});
  var a=s[n-2],b=s[n-1],dv=b[1]-a[1],dp=a[1]?dv/a[1]*100:0;
  return '<div class="phd"><span>PSA10 theo tuần</span><b class="'+(dv>0?'up':'')+'">'+(dv>=0?'+':'−')+Math.abs(dv).toLocaleString('en-US')+' lá ('+(dv>=0?'+':'−')+Math.abs(dp).toFixed(1)+'%) so với '+dm(d[a[0]])+'</b></div><svg viewBox="0 0 '+W+' '+(T+H+B)+'" role="img" aria-label="Số lá PSA10 theo tuần">'+g+'</svg>'}
 function fill(w){var id=w.dataset.pw,p=w.querySelector('.pph');if(p.dataset.ok)return;p.innerHTML='<div class="pnd">Đang tải…</div>';load(function(){p.innerHTML=chart(id);p.dataset.ok=1})}
+window.popApi={load:load,chart:chart};
 var g=document.getElementById('g');
 g.addEventListener('click',function(e){if(e.target.closest('.pln'))return;var b=e.target.closest('[data-pop]');if(!b)return;var w=b.closest('.popw'),o=!w.classList.contains('open');w.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');if(o)fill(w)});
 g.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-pop]')){e.preventDefault();e.target.click()}});
@@ -1307,17 +1310,17 @@ function html(r){var a=Y(r.a),p=Y(r.p),sn='https://snkrdunk.com/en/trading-cards
  row('SNKRDUNK A'+(r.a?' <i>('+r.ac+')</i>':''),r.a?'':r.nulled?'giá A cao hơn PSA10':'',r.a?fmt(r.a):r.nulled?'để trống':'không có','Mở ↗',r.a?(lo==='a'?'g':''):'f',sn)+
  row('SNKRDUNK PSA10'+(r.p?' <i>('+r.pc+')</i>':''),'',r.p?fmt(r.p):'không có','Mở ↗',r.p?'':'f',sn)+
  '<h3>Lịch sử giá</h3><div class="dc" id="dtc"></div>'+
+ '<h3 id="dtp">PSA Pop</h3>'+(r.ptot?row('PSA10 / tổng',esc(r.pset||''),r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US'),(r.p10/r.ptot*100).toFixed(1)+'% ↗','','https://www.psacard.com'+(r.purl||''))+'<div class="pph dpp" id="dpp"></div>':row('Chưa có trang tương ứng trên PSA','','','','f'))+
  (d2?'<h3>Chênh lệch</h3>'+d2:'')+
- '<h3>Giao dịch và PSA Pop</h3>'+
- row('Đã bán 7 ngày',r.t7==null?'':'tuần trước '+tc(r.t7p,r.t7pm),r.t7==null?'–':tc(r.t7,r.t7m),'')+
- (r.ptot?row('PSA Pop',esc(r.pset||''),r.p10.toLocaleString('en-US')+' / '+r.ptot.toLocaleString('en-US'),(r.p10/r.ptot*100).toFixed(1)+'%','','https://www.psacard.com'+(r.purl||'')):row('PSA Pop','','chưa có','','f'))}
+ '<h3>Giao dịch</h3>'+row('Đã bán 7 ngày',r.t7==null?'':'tuần trước '+tc(r.t7p,r.t7pm),r.t7==null?'–':tc(r.t7,r.t7m),'')}
 function chartIn(){var el=$i('dtc');if(!el||!cur)return;var id=String(cur.id);
  if(window.KB&&!window.KB.signed){el.innerHTML='<div class="nd">Đăng nhập Google để xem biểu đồ giá PSA10 và Cardrush A theo ngày.<br><button type="button" class="cbtn" data-lg>Đăng nhập</button></div>';return}
  el.innerHTML='<div class="nd">Đang tải…</div>';phApi.load(function(){if(cur&&String(cur.id)===id&&$i('dtc'))$i('dtc').innerHTML=phApi.panel(id)})}
 function NL(){return document.body.classList.contains('colmode')?(window.colNav||[]):LAST}
+function popIn(){var el=$i('dpp');if(!el||!cur)return;var id=String(cur.id);el.innerHTML='<div class="pnd">Đang tải…</div>';popApi.load(function(){if(cur&&String(cur.id)===id&&$i('dpp'))$i('dpp').innerHTML=popApi.chart(id)})}
 function paintD(keep){var LAST=NL(),i=LAST.indexOf(cur),st=keep?dv.querySelector('.db').scrollTop:0;dv.querySelector('.dh span').textContent=i>=0?'Thẻ '+(i+1).toLocaleString('en-US')+' / '+LAST.length.toLocaleString('en-US'):'';
  dv.querySelector('[data-st="-1"]').disabled=i<=0;dv.querySelector('[data-st="1"]').disabled=i<0||i>=LAST.length-1;
- var B=dv.querySelector('.db');B.innerHTML=html(cur);B.scrollTop=st;chartIn();foot()}
+ var B=dv.querySelector('.db');B.innerHTML=html(cur);B.scrollTop=st;chartIn();popIn();foot()}
 function foot(){var q=window.colApi&&(!window.KB||window.KB.signed)?window.colApi.get().reduce(function(s,e){return s+(String(e.id)===String(cur.id)?e.q:0)},0):0;
  dv.querySelector('.df').innerHTML='<a class="cbtn" href="https://snkrdunk.com/en/trading-cards/'+cur.id+'" target="_blank" rel="noopener">Mở SNKRDUNK</a><button type="button" class="cbtn pri" data-ad>'+(q?'Thêm lần mua':'Thêm vào bộ sưu tập')+'</button>'}
 function step(n){ALLM=false;var LAST=NL(),i=LAST.indexOf(cur)+n;if(LAST.indexOf(cur)<0||i<0||i>=LAST.length)return;cur=LAST[i];paintD();try{history.replaceState({dt:1},'','#the-'+cur.id)}catch(_){}}
@@ -1338,6 +1341,7 @@ addEventListener('popstate',function(){if(dv&&!/^#the-/.test(location.hash))kill
 $i('cdlg').addEventListener('close',function(){if(dv)paintD(true)});
 window.openCard=open;
 G.addEventListener('click',function(e){var s=e.target.closest('[data-so]');if(s){var k=s.dataset.so;if($i('s').value===k)o.value=o.value==='asc'?'desc':'asc';else{$i('s').value=k;o.value='desc'}draw(true);return}
+ var mc=e.target.closest('article.mc');if(mc&&!e.target.closest('a,button')){var cs=mc.querySelectorAll('.m6>div'),pp=cs[5].contains(e.target);open(mc.querySelector('.ma').dataset.add);if(pp&&$i('dtp')){var db=dv.querySelector('.db'),stop=false;db.addEventListener('touchstart',function(){stop=true},{passive:true,once:true});[0,150,400,900].forEach(function(t){setTimeout(function(){var h=$i('dtp');if(!stop&&h&&db.isConnected)db.scrollTop+=h.getBoundingClientRect().top-db.getBoundingClientRect().top-14},t)})}return}
  if(e.ctrlKey||e.metaKey||e.shiftKey)return;var a=e.target.closest('a.ph,a.nm,[data-det]'),t=e.target.closest('tr[data-id]');if(!a&&!t)return;if(!a&&e.target.closest('a'))return;
  var id=t?t.dataset.id:a.href.split('/').pop();e.preventDefault();open(id)});
 draw(true);var m=location.hash.match(/^#the-(\d+)$/);if(m)open(m[1],true);
