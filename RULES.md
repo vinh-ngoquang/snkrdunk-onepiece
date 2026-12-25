@@ -123,3 +123,4 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 - Có bộ mới: thêm một dòng vào `PCC` hoặc `CAMP`. Không thêm thì thẻ vẫn có mô tả chung theo tên bộ.
 - Giá gốc: `PRICE` (booster OP01-03 ¥198, OP04-16 và EB01-04 ¥220, từ OP17 ¥240, The Best ¥550...). Không tra được thì để trống, không ước lượng.
 - Độ khó 1-5 (`_level`): theo cách phát hành ban đầu, không xét giá hay số tin đang bán. 1 mua/tặng là có; 2 phải đăng ký, dự sự kiện hoặc ra ngẫu nhiên; 3 bộ giới hạn, quay số, thắng vài trận, bản Parallel; 4 bản SP, Flagship Battle, giải lớn; 5 bản Manga / Super Parallel, thứ hạng cao giải lớn. Tỷ lệ ra thẻ là ước tính của cửa hàng Nhật, Bandai không công bố.
+- Thẻ quan tâm: danh sách id ở `op_watch` (máy) và trường `watch` trong `users/{uid}` (tài khoản). Mọi lần ghi `users/{uid}` phải dùng `{merge:true}` để bộ sưu tập và danh sách quan tâm không xoá nhau.
