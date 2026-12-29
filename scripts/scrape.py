@@ -517,6 +517,12 @@ def build_site(cards, rate, now, save):
     SITE.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
 
+    if save:  # ghi trước khi tính xu hướng, để hôm nay nằm trong lịch sử
+        (DATA / f"{now:%Y-%m-%d}.json").write_text(
+            json.dumps({"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}, ensure_ascii=False), encoding="utf-8")
+    import trend
+    trend.attach(cards, DATA.glob("20*.json"))
+
     data_js = json.dumps(cards, ensure_ascii=False).replace("<", "\\x3c")
     html = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
     html = (html.replace("__DATA__", data_js)
@@ -539,8 +545,6 @@ def build_site(cards, rate, now, save):
 
     snapshot = {"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}
     (SITE / "data.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
-    if save:
-        (DATA / f"{now:%Y-%m-%d}.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     write_history()
 
     both = sum(1 for c in cards if c["a"] and c["p"])
