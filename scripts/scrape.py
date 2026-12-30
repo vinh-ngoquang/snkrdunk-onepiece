@@ -522,6 +522,8 @@ def build_site(cards, rate, now, save):
             json.dumps({"updated": now.isoformat(), "usd_jpy": rate, "cards": cards}, ensure_ascii=False), encoding="utf-8")
     import trend
     trend.attach(cards, DATA.glob("20*.json"))
+    import release
+    release.attach(cards)
 
     data_js = json.dumps(cards, ensure_ascii=False).replace("<", "\\x3c")
     html = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
