@@ -98,8 +98,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ thumbs/
           git commit -m "Dữ liệu $(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" || echo "Không có thay đổi"
-          git pull --rebase -X theirs origin main || true
-          git push || echo "Không đẩy được snapshot, vẫn tiếp tục đăng trang"
+          # Thử tối đa 5 lần (có thể trùng lúc tác vụ PSA Pop cũng đẩy lên). Vẫn không được thì báo lỗi,
+          # để tác vụ bảo đảm và lịch dự phòng chạy lại, không mất lịch sử giá trong im lặng.
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main || git rebase --abort || true
+            if git push; then exit 0; fi
+            echo "Lần $i chưa đẩy được, thử lại"; sleep $((i * 10))
+          done
+          echo "::error::Không lưu được dữ liệu vào repo"; exit 1
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.chk.outputs.skip != 'true'
