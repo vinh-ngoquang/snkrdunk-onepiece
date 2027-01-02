@@ -96,7 +96,15 @@ def _shift(y, m, back):
     return f"{y - 1}-{m + 12:02d}" if m < 1 else f"{y}-{m:02d}"
 
 
+# Pokemon: mã bộ -> tháng phát hành
+PKM = {"M1L": "2025-08", "M1S": "2025-08", "M2": "2025-09", "M2a": "2025-11", "MC": "2025-12", "M3": "2026-01",
+       "M4": "2026-03", "M5": "2026-05", "M6": "2026-07", "M7": "2026-11"}
+
+
 def release(name, url=""):
+    pk = re.search(r"\[([A-Za-z0-9-]+) \d{3}/\d{3}\]", name)
+    if pk and pk.group(1) in PKM:
+        return PKM[pk.group(1)], "bang"
     n = name.replace("’", "'")
     for rx, d in DATES:
         if re.search(rx, n, re.I):

@@ -270,8 +270,31 @@ def _level(n, g, ty, d):
     return 0, ""
 
 
+# Pokemon MUR: mã bộ -> (tên bộ, giá gốc mỗi pack)
+PKM = {"M1L": ("Mega Brave", 180), "M1S": ("Mega Symphonia", 180), "M2": ("Inferno X", 180), "M2a": ("MEGA Dream ex", 550),
+       "M3": ("Nihil Zero", 180), "M4": ("Ninja Spinner", 180), "M5": ("Abyss Eye", 200), "M6": ("Storm Emeralda", 200),
+       "M7": ("Aura Seeker", 200)}
+
+
+def _pokemon(n):
+    m = re.search(r"\[([A-Za-z0-9-]+) \d{3}/\d{3}\]", n)
+    k = m.group(1) if m else ""
+    if k == "MC":
+        return ("Mở bộ bài", "Mở trúng bộ bài số 001 bản chữ vàng trong Start Deck 100 Battle Collection (mỗi hộp là 1 trong 100 bộ bài ngẫu nhiên).",
+                891, "hộp", 5, "Khoảng 1.000 hộp mới ra 1 thẻ, theo ước tính của các cửa hàng Nhật.")
+    if k in PKM:
+        t, v = PKM[k]
+        return ("Mở booster", f"Mở pack {t}. MUR là độ hiếm cao nhất của bộ.", v, "pack", 5,
+                "Khoảng 50 đến 80 hộp mới ra 1 thẻ MUR, theo ước tính của các cửa hàng Nhật.")
+    t = _q(n)
+    return "Mở booster", f"Mở pack {t}. MUR là độ hiếm cao nhất của bộ." if t else "Thẻ MUR, ra ngẫu nhiên trong pack.", None, "", 5, \
+        "MUR thường phải mở vài chục hộp mới ra 1 thẻ."
+
+
 def how(n, g=""):
     """(loại, mô tả, giá gốc yên | None, đơn vị, độ khó 0-5, lý do)."""
+    if g == "Pokemon":
+        return _pokemon(n)
     ty, d = _how(n, g)
     lv, why = _level(n, g, ty, d)
     v, u, d = _price(n, ty, d)

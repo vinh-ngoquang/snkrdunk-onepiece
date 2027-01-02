@@ -135,6 +135,9 @@ def attach(cards):
     hit = 0
     names = {r: n for r, n, _ in WT100}
     for c in cards:
+        if c.get("g") == "Pokemon":  # bảng xếp hạng chỉ có nhân vật One Piece
+            c["wt"] = c["wtn"] = None
+            continue
         fix = NAME_FIX.get(str(c["id"]))
         if fix and fix not in c["n"]:
             c["n"] = f"{fix} {c['n'].strip()}"

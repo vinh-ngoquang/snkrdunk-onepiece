@@ -102,12 +102,12 @@ def classify(name):
     return None
 
 
-def crawl(keyword, max_pages=100):
+def crawl(keyword, max_pages=100, brand="onepiece"):
     out = []
     for page in range(1, max_pages + 1):
         j = get_json("/v2/search", {
             "keyword": keyword, "page": page, "perPage": 100, "stock": "any",
-            "itemConditions": "brand_new,brand_new_sealed", "brandIds": "onepiece",
+            "itemConditions": "brand_new,brand_new_sealed", "brandIds": brand,
         })
         prods = ((j or {}).get("search") or {}).get("products") or []
         if not prods:
@@ -155,7 +155,30 @@ def list_cards():
             items.setdefault(c["id"], c)["g"] = EM
     except Exception as e:  # noqa: BLE001 – lỗi thì vẫn chạy các nhóm khác
         print(f"Event Manga lỗi, bỏ qua: {e}", file=sys.stderr)
+    try:
+        for c in pokemon_cards():
+            items.setdefault(c["id"], c)
+    except Exception as e:  # noqa: BLE001 – lỗi thì vẫn chạy các nhóm khác
+        print(f"Pokemon lỗi, bỏ qua: {e}", file=sys.stderr)
     return list(items.values())
+
+
+PK = "Pokemon"
+
+
+def pokemon_cards():
+    """Thẻ Pokemon bản Nhật có chữ "MUR" (Mega Ultra Rare) trong tên. Xem RULES.md mục 7."""
+    out = {}
+    for x in crawl("MUR", max_pages=10, brand="pokemon"):
+        name = x.get("name") or ""
+        if (x.get("productTypeGB") != "tradingCardSingle" or (x.get("supershipLog") or {}).get("brandId") != "pokemon"
+                or NON_JP.search(name) or not re.search(r"\bMUR\b", name)):
+            continue
+        m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
+        if m:
+            out.setdefault(m.group(1), {"id": m.group(1), "g": PK, "n": name, "img": x.get("thumbnailUrl", "")})
+    print(f"Pokemon MUR: {len(out)} thẻ")
+    return list(out.values())
 
 
 EM = "Event Manga"
@@ -305,13 +328,14 @@ def main():
         build_site(cards, snap["usd_jpy"], datetime.fromisoformat(snap["updated"]), save=True)
         print(f"Đã thêm {len(new)} thẻ Event Manga vào {latest.name}")
         return
-    if os.environ.get("ADD_NEW") == "1":
+    if os.environ.get("ADD_NEW") == "1" or os.environ.get("ADD_POKEMON") == "1":
+        only_pk = os.environ.get("ADD_POKEMON") == "1"  # chỉ nhóm Pokemon, không quét lại One Piece
         # Chỉ thêm thẻ mới (theo quy tắc nhóm hiện tại) vào bản dữ liệu mới nhất, không tải lại giá thẻ cũ
         latest = sorted(DATA.glob("20*.json"))[-1]
         snap = json.loads(latest.read_text(encoding="utf-8"))
         old = snap["cards"]
         have = {str(c["id"]) for c in old}
-        new = [c for c in list_cards() if str(c["id"]) not in have]
+        new = [c for c in (pokemon_cards() if only_pk else list_cards()) if str(c["id"]) not in have]
         with ThreadPoolExecutor(max_workers=4) as ex:
             new = list(ex.map(add_prices, new))
         remove_us_surcharge(new)
@@ -389,7 +413,7 @@ def write_history():
             d = json.loads(snap.read_text(encoding="utf-8"))
             day, rate = snap.stem, d.get("usd_jpy")
             for c in sorted(d["cards"], key=lambda x: int(x["id"])):
-                m = re.match(r"^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3})\s*\]\s*(.*)$", c["n"])
+                m = re.match(r"^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3}|[A-Za-z0-9-]+ \d{3}/\d{3})\s*\]\s*(.*)$", c["n"])
                 t, code, st = (m.group(1).strip(), m.group(2), m.group(3).strip("() ")) if m else (c["n"], "", "")
                 y = (lambda v: round(v * rate) if v is not None and rate else "")
                 has_cr = c.get("cr") is not None

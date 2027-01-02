@@ -178,10 +178,10 @@ def _narrow(sn, pool):
     return _strong(pool) if strong else Pool(pool)
 
 
-def search(code):
+def search(code, base=CR):
     items, page = [], 1
     while True:
-        r = _get(f"{CR}/product-list", {"keyword": code, "num": 100, "page": page})
+        r = _get(f"{base}/product-list", {"keyword": code, "num": 100, "page": page})
         if r is None:
             break
         found = parse(r.text)
@@ -275,6 +275,47 @@ def text_score(sn_name, cr_name):
     return sc
 
 
+CR_PK = "https://www.cardrush-pokemon.jp"
+
+
+def attach_pokemon(cards):
+    """Nhóm Pokemon: giá Rank A trên cardrush-pokemon.jp, ghép theo số thẻ + bộ (M1L và M1S cùng số 092/063)."""
+    pk = [c for c in cards if c.get("g") == "Pokemon"]
+    if not pk:
+        return
+    items, page = {}, 1
+    while page <= 3:
+        r = _get(f"{CR_PK}/product-list", {"keyword": "MUR", "num": 100, "page": page})
+        if r is None:
+            break
+        chunks = r.text.split('<div class="item_data"')[1:]
+        for ch in chunks:
+            ch = ch[:6000]
+            i, nm, pr, st = RE_ID.search(ch), RE_NAME.search(ch), RE_PRICE.search(ch), RE_STOCK.search(ch)
+            md = re.search(r'model_number_value">([^<]+)<', ch)
+            if not (i and nm and pr and md):
+                continue
+            name = htmllib.unescape(re.sub(r"<[^>]+>", "", nm.group(1))).strip()
+            num = re.search(r"\{(\d{3}/\d{3})\}", name)
+            if name[:1] in "〔【《" or NOT_JP.search(name) or "MUR" not in name or not num:
+                continue
+            q = re.search(r"(\d+)", st.group(1)) if st and "在庫数" in st.group(1) else None
+            items.setdefault((md.group(1).strip().lower(), num.group(1)), {
+                "id": i.group(1), "name": name, "price": int(pr.group(1).replace(",", "")), "stock": int(q.group(1)) if q else 0})
+        if len(chunks) < 100:
+            break
+        page += 1
+    n = 0
+    for c in pk:
+        c["cr"] = c["crs"] = c["cru"] = c["crn"] = c["crd"] = None
+        m = re.search(r"\[([A-Za-z0-9-]+) (\d{3}/\d{3})\]", c["n"])
+        it = m and items.get((m.group(1).lower(), m.group(2)))
+        if it:
+            c.update(cr=it["price"], crs=it["stock"], cru=f"{CR_PK}/product/{it['id']}", crn=it["name"])
+            n += 1
+    print(f"Cardrush Pokemon: ghép được {n}/{len(pk)} thẻ")
+
+
 def attach(cards, workers=6):
     """Thêm trường cr (giá yên), crs (tồn kho), cru (link), crn (tên Cardrush) vào cards."""
     by_code = {}
@@ -353,6 +394,7 @@ def attach(cards, workers=6):
     print(f"Cardrush: ghép được {matched}/{len(cards)} thẻ")
     apply_overrides(cards, raw)
     share(cards)
+    attach_pokemon(cards)
     return cards
 
 

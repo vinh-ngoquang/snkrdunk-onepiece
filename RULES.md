@@ -126,3 +126,11 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 - Thẻ quan tâm: danh sách id ở `op_watch` (máy) và trường `watch` trong `users/{uid}` (tài khoản). Mọi lần ghi `users/{uid}` phải dùng `{merge:true}` để bộ sưu tập và danh sách quan tâm không xoá nhau.
 - Xu hướng giá PSA10 (`scripts/trend.py`, trường `tr`): giá hôm nay so với trung bình 14 ngày trước, công thức ghi ở đầu file. Kiểm chứng 29/12/2026 trên 3 mốc quá khứ, ngưỡng 5%: 158 tín hiệu tăng, 7 ngày sau 82% vẫn cao hơn trung bình cũ, 62% không quay đầu (mọi thẻ: 60%); 734 tín hiệu giảm, 93% và 82% (mọi thẻ: 86%). Báo sớm hơn cách so 7 ngày với 7 ngày khoảng 2.5-3 ngày (trung vị). Mẫu mới 27 ngày, nên thử lại khi có 2-3 tháng.
 - Ngày ra mắt (`scripts/release.py`, trường `y`): đợt mới thì thêm một dòng vào `DATES`; tên có sẵn tháng/năm thì tự nhận. Nguồn và thứ tự ưu tiên ghi ở đầu file. Không chắc thì để trống.
+
+## 7. Nhóm Pokemon (từ 02/01/2027)
+
+- Lấy mọi thẻ lẻ Pokemon bản Nhật trên SNKRDUNK có chữ `MUR` trong tên (`pokemon_cards` trong scrape.py); MUR mới ra thì tự thêm ở lần chạy sáng. Không lấy MUR của Yu-Gi-Oh.
+- Cardrush A: cardrush-pokemon.jp, ghép theo bộ + số thẻ (`attach_pokemon`), vì M1L và M1S cùng số 092/063.
+- PSA Pop: đã ghép 10 thẻ. Thẻ mới phải ghép tay vào `data/psa_pop.json` (bộ "Pokemon Japanese M…", dòng "Mega Ultra Rare", không lấy "Missing Texture").
+- Bộ mới: thêm ngày vào `PKM` trong release.py và tên, giá gốc vào `PKM` trong how_to_get.py.
+- Thêm nhanh không tải lại thẻ cũ: chạy workflow với `add_pokemon`.
