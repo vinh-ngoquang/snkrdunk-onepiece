@@ -170,17 +170,17 @@ PK_NON_JP = re.compile(r"\[(EN|CN|CHN|FR|ZH|KR|TW|TH|ID|IDN)\b[^\]]*\]|\[CSV", r
 
 
 def pokemon_ok(name):
-    """Thẻ Pokemon theo dõi: MUR, SAR, hoặc VMAX bản SA (độ hiếm nằm trước ngoặc vuông). Xem RULES.md mục 7."""
+    """Thẻ Pokemon theo dõi: MUR hoặc VMAX bản SA (độ hiếm nằm trước ngoặc vuông). Xem RULES.md mục 7."""
     if NON_JP.search(name) or PK_NON_JP.search(name):
         return False
     head = name.split("[")[0]
-    return bool(re.search(r"\b(MUR|SAR)\b", head) or (re.search(r"VMAX", head) and re.search(r"\bSA\b", head)))
+    return bool(re.search(r"\bMUR\b", head) or (re.search(r"VMAX", head) and re.search(r"\bSA\b", head)))
 
 
 def pokemon_cards():
-    """Thẻ lẻ Pokemon bản Nhật theo từ khoá MUR, SAR, VMAX SA."""
+    """Thẻ lẻ Pokemon bản Nhật theo từ khoá MUR, VMAX SA."""
     out = {}
-    for kw in ("MUR", "SAR", "VMAX SA"):
+    for kw in ("MUR", "VMAX SA"):
         for x in crawl(kw, max_pages=30, brand="pokemon"):
             name = x.get("name") or ""
             if (x.get("productTypeGB") != "tradingCardSingle"
@@ -519,6 +519,8 @@ def write_cr_hist():
 # Bộ không theo dõi (theo yêu cầu 09/12/2026): thẻ Manga của Premium Booster "One Piece Card The Best" (PRB-01).
 # The Best vol.2 vẫn giữ.
 def excluded(g, name):
+    if g == PK:
+        return not pokemon_ok(name)  # đã bỏ SAR theo yêu cầu 02/01/2027
     return g == "Manga" and re.search(r"One Piece Card The Best(?!\s*(vol|Storage))", name, re.I) is not None
 
 
