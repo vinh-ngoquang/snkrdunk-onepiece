@@ -16,7 +16,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const [i, h] of heads.entries()) {
     for (let t = 0; t < 5; t++) {
-      const fd = new URLSearchParams({ draw: 1, start: 0, length: 500, search: '', headingID: String(h), categoryID: '156940', isPSADNA: 'false' });
+      const fd = new URLSearchParams({ draw: 1, start: 0, length: 1000, search: '', headingID: String(h), categoryID: '156940', isPSADNA: 'false' });
       const r = await fetch('/Pop/GetSetItems', { method: 'POST', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' } });
       const txt = await r.text();
       if (txt.trim().startsWith('{')) {

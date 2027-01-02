@@ -129,8 +129,8 @@ Chỉ dùng các bộ "One Piece Japanese …". Bỏ các bộ English, Simplifi
 
 ## 7. Nhóm Pokemon (từ 02/01/2027)
 
-- Lấy mọi thẻ lẻ Pokemon bản Nhật trên SNKRDUNK có chữ `MUR` trong tên (`pokemon_cards` trong scrape.py); MUR mới ra thì tự thêm ở lần chạy sáng. Không lấy MUR của Yu-Gi-Oh.
-- Cardrush A: cardrush-pokemon.jp, ghép theo bộ + số thẻ (`attach_pokemon`), vì M1L và M1S cùng số 092/063.
-- PSA Pop: đã ghép 10 thẻ. Thẻ mới phải ghép tay vào `data/psa_pop.json` (bộ "Pokemon Japanese M…", dòng "Mega Ultra Rare", không lấy "Missing Texture").
-- Bộ mới: thêm ngày vào `PKM` trong release.py và tên, giá gốc vào `PKM` trong how_to_get.py.
+- Lấy mọi thẻ lẻ Pokemon bản Nhật trên SNKRDUNK có độ hiếm (phần trước ngoặc vuông) là `MUR`, `SAR`, hoặc `VMAX … SA` (`pokemon_ok` trong scrape.py). Thẻ mới tự thêm ở lần chạy sáng. Không lấy bản CN/IDN/CSV…, thẻ sự kiện "SAR Get Battle", Yu-Gi-Oh.
+- Cardrush A: cardrush-pokemon.jp, tìm theo số thẻ rồi ghép đúng bộ (`attach_pokemon`), vì M1L và M1S cùng số 092/063.
+- PSA Pop: 309 thẻ đã ghép theo bộ + số thẻ, đã đối chiếu tên. Thẻ mới phải ghép tay vào `data/psa_pop.json` (dòng "Special Art Rare" / "Mega Ultra Rare"; bộ S và VSTAR Universe để trống loại; không lấy "Missing Texture").
+- Bộ mới: thêm ngày vào `PKM` trong release.py và giá gốc vào `PKM` trong how_to_get.py (mã bộ viết thường).
 - Thêm nhanh không tải lại thẻ cũ: chạy workflow với `add_pokemon`.
