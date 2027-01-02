@@ -836,7 +836,7 @@ function vndc(d){var a=Math.abs(d),sg=d<0?'-':'';if(a>=1e9)return sg+(a/1e9).toF
 function yen(v){return DISP==='VND'?vndc(v*VND):'¥'+Math.round(v).toLocaleString('ja-JP')}function fmt(v){return yen(v*RATE)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.\-_:'"()\[\]]/g,' ').replace(/\s+/g,' ').trim()}
-D.forEach(function(r){r.k=norm(r.n+' '+r.g);var m=r.n.match(/^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3}|[A-Za-z0-9-]+ \d{3}\/\d{3})\s*\]\s*(.*)$/);if(m){r.t=m[1].replace(/\s*:\s*$/,'').trim()||r.n;r.cd=m[2];r.st=m[3].replace(/^\(\s*/,'').replace(/\s*\)$/,'').trim()}else{r.t=r.n;r.cd='';r.st=''}});
+D.forEach(function(r){r.k=norm(r.n+' '+r.g);var m=r.n.match(/^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3}|[A-Za-z0-9-]+ \d{3}(?:\/\d{3})?)\s*\]\s*(.*)$/);if(m){r.t=m[1].replace(/\s*:\s*$/,'').trim()||r.n;r.cd=m[2];r.st=m[3].replace(/^\(\s*/,'').replace(/\s*\)$/,'').trim()}else{r.t=r.n;r.cd='';r.st=''}});
 function terms(){return norm($('#q').value).split(' ').filter(Boolean)}
 function hit(r,T){for(var i=0;i<T.length;i++){if(r.k.indexOf(T[i])<0)return false}return true}
 function hl(s,T){var out=esc(s);T.forEach(function(t){if(t.length<2)return;var re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');out=out.replace(re,'<mark>$1</mark>')});return out}
@@ -861,7 +861,7 @@ function tc(n,m){return n==null?'–':(m?'≥':'')+n}
 function tx(r){if(r.t7==null)return '<div class="dl"><span>Đã bán 7 ngày</span><b class="na">–</b><em></em></div>';var d=r.t7-r.t7p,ok=!(r.t7m||r.t7pm);
  return '<div class="dl" title="Số giao dịch thành công trên SNKRDUNK (mọi hạng). ≥ = chưa đủ dữ liệu, con số là ít nhất."><span>Đã bán 7 ngày <i class="vs">tuần trước '+tc(r.t7p,r.t7pm)+'</i></span><b class="'+'sd '+(ok?(d>0?'up':d<0?'dn':''):'')+'">'+tc(r.t7,r.t7m)+'</b><em>'+(ok?(d>0?'▲'+d:d<0?'▼'+(-d):'='):'')+'</em></div>'}
 var MQ=matchMedia('(max-width:560px)');function MB(){return MQ.matches}MQ.addEventListener&&MQ.addEventListener('change',function(){draw()});
-function nmr(t){var m=String(t).match(/^(.*\S)\s+((?:MUR(?: Style)?|SEC|SR|UC|SP|L|C|R|P)(?:-[A-Z]+)?)(?:\s*\(([^)]*)\))?$/);return m?[m[1],m[2]+(m[3]?' '+m[3]:'')]:[t,'']}
+function nmr(t){var m=String(t).match(/^(.*\S)\s+((?:MUR(?: Style)?|SAR(?: Style)?|HR: ?SA|SA|SEC|SR|UC|SP|L|C|R|P)(?:-[A-Z]+)?)(?:\s*\(([^)]*)\))?$/);return m?[m[1],m[2]+(m[3]?' '+m[3]:'')]:[t,'']}
 function trOn(){return $('#xh').value!=='0'||$('#s').value==='tr'}
 function trv(r){var t=r.tr;return !t?['–','f']:t[0]?[(t[0]>0?'▲ +':'▼ −')+Math.abs(t[1])+'%',t[0]>0?'up':'dn']:['đi ngang','f']}
 function mcard(r,T){var N=nmr(r.t),a=r.a?Math.round(r.a*RATE):null,p=r.p?Math.round(r.p*RATE):null,lo=a!=null&&r.cr!=null?(r.cr<=a?'c':'a'):'',d=p!=null&&r.cr!=null?p-r.cr:null,u='https://snkrdunk.com/en/trading-cards/'+r.id;

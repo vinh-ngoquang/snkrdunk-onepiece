@@ -270,25 +270,42 @@ def _level(n, g, ty, d):
     return 0, ""
 
 
-# Pokemon MUR: mã bộ -> (tên bộ, giá gốc mỗi pack)
-PKM = {"M1L": ("Mega Brave", 180), "M1S": ("Mega Symphonia", 180), "M2": ("Inferno X", 180), "M2a": ("MEGA Dream ex", 550),
-       "M3": ("Nihil Zero", 180), "M4": ("Ninja Spinner", 180), "M5": ("Abyss Eye", 200), "M6": ("Storm Emeralda", 200),
-       "M7": ("Aura Seeker", 200)}
+# Pokemon: mã bộ (chữ thường) -> giá gốc mỗi pack
+PKM = {}
+for _v, _ks in ((165, "s5i s5r s5a s6h s6k s6a s7d s7r s8"), (290, "sv2a sv11b sv11w"), (550, "s12a sv4a sv8a m2a"),
+                (180, "sv1s sv1v sv1a sv2d sv2p sv3 sv3a sv4k sv4m sv5k sv5m sv5a sv6 sv6a sv7 sv7a sv8 sv9 sv9a sv10 m1l m1s m2 m3 m4"),
+                (200, "m5 m6 m7"), (360, "m6a")):
+    for _k in _ks.split():
+        PKM[_k] = _v
 
 
 def _pokemon(n):
-    m = re.search(r"\[([A-Za-z0-9-]+) \d{3}/\d{3}\]", n)
-    k = m.group(1) if m else ""
-    if k == "MC":
-        return ("Mở bộ bài", "Mở trúng bộ bài số 001 bản chữ vàng trong Start Deck 100 Battle Collection (mỗi hộp là 1 trong 100 bộ bài ngẫu nhiên).",
-                891, "hộp", 5, "Khoảng 1.000 hộp mới ra 1 thẻ, theo ước tính của các cửa hàng Nhật.")
-    if k in PKM:
-        t, v = PKM[k]
-        return ("Mở booster", f"Mở pack {t}. MUR là độ hiếm cao nhất của bộ.", v, "pack", 5,
-                "Khoảng 50 đến 80 hộp mới ra 1 thẻ MUR, theo ước tính của các cửa hàng Nhật.")
-    t = _q(n)
-    return "Mở booster", f"Mở pack {t}. MUR là độ hiếm cao nhất của bộ." if t else "Thẻ MUR, ra ngẫu nhiên trong pack.", None, "", 5, \
-        "MUR thường phải mở vài chục hộp mới ra 1 thẻ."
+    m = re.search(r"\[\s*([A-Za-z0-9-]+) \d{3}(?:/\d{3})?\s*\]", n)
+    k = m.group(1).lower() if m else ""
+    head, t = n.split("[")[0], re.sub(r"\s+", " ", _q(n) or "").split(" / ")[-1]
+    est = ", theo ước tính của các trang thẻ Nhật."
+    if k == "mc":
+        if "MUR" in head:
+            return ("Mở bộ bài", "Mở trúng bộ bài số 001 bản chữ vàng trong Start Deck 100 Battle Collection (mỗi hộp là 1 trong 100 bộ bài ngẫu nhiên).",
+                    891, "hộp", 5, "Khoảng 1.000 hộp mới ra 1 thẻ" + est)
+        return ("Mở bộ bài", "Mở trúng đúng bộ bài có thẻ này trong Start Deck 100 Battle Collection (mỗi hộp là 1 bộ bài ngẫu nhiên).",
+                891, "hộp", 4, "Khoảng 100 hộp trở lên mới ra đúng thẻ" + est)
+    if k == "mf":
+        return "Mua theo bộ", f"Có trong bộ {t}.", None, "", 0, ""
+    if k in ("sgg", "sgi"):
+        return "Kèm bộ bài", f"Có trong High Class Deck {t}.", None, "", 0, ""
+    if k == "s-p":
+        return "Thẻ khuyến mãi", "Thẻ khuyến mãi dòng S-P, không có trong pack thường.", None, "", 0, ""
+    v = PKM.get(k)
+    u = "pack" if v else ""
+    src = f"Mở pack {t}." if t else "Ra ngẫu nhiên trong pack."
+    if "MUR" in head:
+        return "Mở booster", src + " MUR là độ hiếm cao nhất của bộ.", v, u, 5, "Khoảng 50 đến 80 hộp mới ra 1 thẻ MUR" + est
+    if "VMAX" in head:
+        return "Mở booster", src + " Bản SA (tranh đặc biệt).", v, u, 3, "Khoảng 4 hộp mới ra 1 thẻ SA bất kỳ" + est + " Trúng đúng thẻ này còn khó hơn."
+    if k in ("s12a", "sv4a", "sv8a", "m2a"):
+        return "Mở booster", src + " SAR là thẻ tranh đặc biệt.", v, u, 3, "Bộ có nhiều loại SAR, trúng đúng thẻ này phải mở nhiều hộp."
+    return "Mở booster", src + " SAR là thẻ tranh đặc biệt.", v, u, 3, "Khoảng 3 đến 5 hộp mới ra 1 thẻ SAR bất kỳ" + est + " Trúng đúng thẻ này còn khó hơn."
 
 
 def how(n, g=""):

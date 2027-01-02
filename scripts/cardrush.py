@@ -278,42 +278,54 @@ def text_score(sn_name, cr_name):
 CR_PK = "https://www.cardrush-pokemon.jp"
 
 
+def pk_code(name):
+    """(bộ, số thẻ) của thẻ Pokemon: "[M2a 250/193]" -> ("m2a", "250/193"); "[S-P 189]" -> ("s-p", "189/S-P")."""
+    m = re.search(r"\[\s*([A-Za-z0-9-]+) (\d{3}/\d{3})\s*\]", name)
+    if m:
+        return m.group(1).lower(), m.group(2)
+    m = re.search(r"\[\s*([A-Z]{1,2}-P) (\d{3})\s*\]", name)
+    return (m.group(1).lower(), f"{m.group(2)}/{m.group(1)}") if m else None
+
+
+def _pk_search(num):
+    """Sản phẩm Rank A (không 状態…, không giám định, không 未開封) có đúng số thẻ: {bộ: sản phẩm}."""
+    out = {}
+    r = _get(f"{CR_PK}/product-list", {"keyword": num, "num": 100})
+    for ch in (r.text.split('<div class="item_data"')[1:] if r is not None else []):
+        ch = ch[:6000]
+        i, nm, pr, st = RE_ID.search(ch), RE_NAME.search(ch), RE_PRICE.search(ch), RE_STOCK.search(ch)
+        md = re.search(r'model_number_value">([^<]+)<', ch)
+        if not (i and nm and pr and md):
+            continue
+        name = htmllib.unescape(re.sub(r"<[^>]+>", "", nm.group(1))).strip()
+        if (name[:1] in "〔【《" or NOT_JP.search(name) or "未開封" in name or "エラー" in name
+                or "{" + num + "}" not in name or not re.search(r"MUR|SAR|SA", name)):
+            continue
+        q = re.search(r"(\d+)", st.group(1)) if st and "在庫数" in st.group(1) else None
+        out.setdefault(md.group(1).strip().lower(), {
+            "id": i.group(1), "name": name, "price": int(pr.group(1).replace(",", "")), "stock": int(q.group(1)) if q else 0})
+    return out
+
+
 def attach_pokemon(cards):
-    """Nhóm Pokemon: giá Rank A trên cardrush-pokemon.jp, ghép theo số thẻ + bộ (M1L và M1S cùng số 092/063)."""
+    """Nhóm Pokemon: giá Rank A trên cardrush-pokemon.jp, ghép theo bộ + số thẻ (M1L và M1S cùng số 092/063)."""
     pk = [c for c in cards if c.get("g") == "Pokemon"]
     if not pk:
         return
-    items, page = {}, 1
-    while page <= 3:
-        r = _get(f"{CR_PK}/product-list", {"keyword": "MUR", "num": 100, "page": page})
-        if r is None:
-            break
-        chunks = r.text.split('<div class="item_data"')[1:]
-        for ch in chunks:
-            ch = ch[:6000]
-            i, nm, pr, st = RE_ID.search(ch), RE_NAME.search(ch), RE_PRICE.search(ch), RE_STOCK.search(ch)
-            md = re.search(r'model_number_value">([^<]+)<', ch)
-            if not (i and nm and pr and md):
-                continue
-            name = htmllib.unescape(re.sub(r"<[^>]+>", "", nm.group(1))).strip()
-            num = re.search(r"\{(\d{3}/\d{3})\}", name)
-            if name[:1] in "〔【《" or NOT_JP.search(name) or "MUR" not in name or not num:
-                continue
-            q = re.search(r"(\d+)", st.group(1)) if st and "在庫数" in st.group(1) else None
-            items.setdefault((md.group(1).strip().lower(), num.group(1)), {
-                "id": i.group(1), "name": name, "price": int(pr.group(1).replace(",", "")), "stock": int(q.group(1)) if q else 0})
-        if len(chunks) < 100:
-            break
-        page += 1
-    n = 0
+    nums = sorted({k[1] for c in pk if (k := pk_code(c["n"]))})
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        found = dict(zip(nums, ex.map(_pk_search, nums)))
+    n, miss = 0, []
     for c in pk:
         c["cr"] = c["crs"] = c["cru"] = c["crn"] = c["crd"] = None
-        m = re.search(r"\[([A-Za-z0-9-]+) (\d{3}/\d{3})\]", c["n"])
-        it = m and items.get((m.group(1).lower(), m.group(2)))
+        k = pk_code(c["n"])
+        it = k and found[k[1]].get(k[0])
         if it:
             c.update(cr=it["price"], crs=it["stock"], cru=f"{CR_PK}/product/{it['id']}", crn=it["name"])
             n += 1
-    print(f"Cardrush Pokemon: ghép được {n}/{len(pk)} thẻ")
+        else:
+            miss.append(c["n"][:50] + (" ~ có " + ",".join(found[k[1]]) if k else ""))
+    print(f"Cardrush Pokemon: ghép được {n}/{len(pk)} thẻ" + (": thiếu " + "; ".join(miss) if miss else ""))
 
 
 def attach(cards, workers=6):

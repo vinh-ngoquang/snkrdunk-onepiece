@@ -166,18 +166,30 @@ def list_cards():
 PK = "Pokemon"
 
 
+PK_NON_JP = re.compile(r"\[(EN|CN|CHN|FR|ZH|KR|TW|TH|ID|IDN)\b[^\]]*\]|\[CSV", re.I)   # CSV… = bộ tiếng Trung
+
+
+def pokemon_ok(name):
+    """Thẻ Pokemon theo dõi: MUR, SAR, hoặc VMAX bản SA (độ hiếm nằm trước ngoặc vuông). Xem RULES.md mục 7."""
+    if NON_JP.search(name) or PK_NON_JP.search(name):
+        return False
+    head = name.split("[")[0]
+    return bool(re.search(r"\b(MUR|SAR)\b", head) or (re.search(r"VMAX", head) and re.search(r"\bSA\b", head)))
+
+
 def pokemon_cards():
-    """Thẻ Pokemon bản Nhật có chữ "MUR" (Mega Ultra Rare) trong tên. Xem RULES.md mục 7."""
+    """Thẻ lẻ Pokemon bản Nhật theo từ khoá MUR, SAR, VMAX SA."""
     out = {}
-    for x in crawl("MUR", max_pages=10, brand="pokemon"):
-        name = x.get("name") or ""
-        if (x.get("productTypeGB") != "tradingCardSingle" or (x.get("supershipLog") or {}).get("brandId") != "pokemon"
-                or NON_JP.search(name) or not re.search(r"\bMUR\b", name)):
-            continue
-        m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
-        if m:
-            out.setdefault(m.group(1), {"id": m.group(1), "g": PK, "n": name, "img": x.get("thumbnailUrl", "")})
-    print(f"Pokemon MUR: {len(out)} thẻ")
+    for kw in ("MUR", "SAR", "VMAX SA"):
+        for x in crawl(kw, max_pages=30, brand="pokemon"):
+            name = x.get("name") or ""
+            if (x.get("productTypeGB") != "tradingCardSingle"
+                    or (x.get("supershipLog") or {}).get("brandId") != "pokemon" or not pokemon_ok(name)):
+                continue
+            m = re.search(r"trading-cards/(\d+)", x.get("link", ""))
+            if m:
+                out.setdefault(m.group(1), {"id": m.group(1), "g": PK, "n": name, "img": x.get("thumbnailUrl", "")})
+    print(f"Pokemon: {len(out)} thẻ")
     return list(out.values())
 
 
@@ -413,7 +425,7 @@ def write_history():
             d = json.loads(snap.read_text(encoding="utf-8"))
             day, rate = snap.stem, d.get("usd_jpy")
             for c in sorted(d["cards"], key=lambda x: int(x["id"])):
-                m = re.match(r"^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3}|[A-Za-z0-9-]+ \d{3}/\d{3})\s*\]\s*(.*)$", c["n"])
+                m = re.match(r"^(.*?)\s*\[([A-Z]{1,4}\d{0,2}-\d{3}|[A-Za-z0-9-]+ \d{3}(?:/\d{3})?)\s*\]\s*(.*)$", c["n"])
                 t, code, st = (m.group(1).strip(), m.group(2), m.group(3).strip("() ")) if m else (c["n"], "", "")
                 y = (lambda v: round(v * rate) if v is not None and rate else "")
                 has_cr = c.get("cr") is not None
