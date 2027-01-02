@@ -566,6 +566,12 @@ def build_site(cards, rate, now, save):
     for f in (ROOT / "static").glob("*"):
         if f.is_file():
             shutil.copy2(f, SITE / f.name)
+    if save:  # thẻ vừa thêm trong lượt này cần có ảnh ngay cho "Ảnh chào hàng"
+        try:
+            import thumbs
+            thumbs.main()
+        except Exception as e:  # noqa: BLE001 – thiếu ảnh thì vẫn đăng trang
+            print(f"Ảnh thu nhỏ lỗi, bỏ qua: {e}", file=sys.stderr)
     if (ROOT / "thumbs").is_dir():
         shutil.copytree(ROOT / "thumbs", SITE / "thumbs", dirs_exist_ok=True)
 
